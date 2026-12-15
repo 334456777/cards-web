@@ -18,9 +18,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 部署到 pai-eth0(构建走 CI,同步在本机)
 
-静态站点根是 `pai-eth0` 上的 `/home/yusteven/cards-web/dist/`,由 PM2(`cards-web`)经 `serve` 监听 `127.0.0.1:5432`。`pai-eth0` 本机经 `~/.ssh/config` 别名连接(走 VPN,密钥 `~/.ssh/id_ed25519_pai`,公钥已授权,**部署全程免密**)。
+静态站点根是 `pai-eth0` 上的 `/home/yusteven/cards-web/dist`,由 nginx 直接提供(`root` 指向它,`try_files $uri $uri/index.html`,404 用 `/404.html`;配置在 pai 的 `/etc/nginx/sites-available/cards.yusteven.com`,不入库),没有常驻进程,换完目录即生效。`pai-eth0` 本机经 `~/.ssh/config` 别名连接(走 VPN,密钥 `~/.ssh/id_ed25519_pai`,公钥已授权,**部署全程免密**)。
 
-构建走 **GitHub Actions**(`.github/workflows/build.yml`):push 到 `main` 且命中代码 `paths`(`src/` `public/` `astro.config.mjs` `package*.json` `tsconfig.json` 或工作流自身),或手动 `workflow_dispatch`,即在 Linux + Node 22 跑 `npm ci && npm run build`,上传 `dist/` 工件 `dist`。`pai-eth0` 是内网/VPN 地址、托管 runner 不可达,故**部署 = 本机下载工件 + 同步 + 重启**:
+构建走 **GitHub Actions**(`.github/workflows/build.yml`):push 到 `main` 且命中代码 `paths`(`src/` `public/` `astro.config.mjs` `package*.json` `tsconfig.json` 或工作流自身),或手动 `workflow_dispatch`,即在 Linux + Node 22 跑 `npm ci && npm run build`,上传 `dist/` 工件 `dist`。`pai-eth0` 是内网/VPN 地址、托管 runner 不可达,故**部署 = 本机下载工件 + 同步**:
 
 ```powershell
 # 1. 提交并推送 → 触发 CI 构建(Actions 页看绿勾)
@@ -29,8 +29,8 @@ git add -A && git commit -m "..." && git push origin main
 # 2. 拉最近一次 main 构建的 dist 工件、解到 ./dist/(gh 已装并登录;或网页 Artifacts 下载 dist.zip)
 gh run download "$(gh run list -w build.yml -b main -L1 --json databaseId -q '.[0].databaseId')" -n dist -D dist
 
-# 3. 打包 → 上传 → 服务器端原子替换 dist + 重启(免密;建 dist.new 再瞬时 mv 顶替,避免半成品)
-tar czf "$env:TEMP\cw.tgz" -C dist . && scp "$env:TEMP\cw.tgz" pai-eth0:/tmp/cw.tgz && ssh pai-eth0 'set -e; D=/home/yusteven/cards-web; rm -rf $D/dist.new; mkdir -p $D/dist.new; tar xzf /tmp/cw.tgz -C $D/dist.new 2>/dev/null; rm -rf $D/dist; mv $D/dist.new $D/dist; rm -f /tmp/cw.tgz; pm2 restart cards-web'
+# 3. 打包 → 上传 → 服务器端原子替换 dist(免密;建 dist.new 再瞬时 mv 顶替,避免半成品)
+tar czf "$env:TEMP\cw.tgz" -C dist . && scp "$env:TEMP\cw.tgz" pai-eth0:/tmp/cw.tgz && ssh pai-eth0 'set -e; D=/home/yusteven/cards-web; rm -rf $D/dist.new; mkdir -p $D/dist.new; tar xzf /tmp/cw.tgz -C $D/dist.new 2>/dev/null; rm -rf $D/dist; mv $D/dist.new $D/dist; rm -f /tmp/cw.tgz'
 ```
 
 ⚠️ **从 macOS 本机部署**:上面是 Windows PowerShell 写法。zsh 下临时包走 `/tmp/cw.tgz`,打包用普通写法即可:`COPYFILE_DISABLE=1 tar -czf /tmp/cw.tgz -C dist .`。要点两条:
@@ -38,6 +38,14 @@ tar czf "$env:TEMP\cw.tgz" -C dist . && scp "$env:TEMP\cw.tgz" pai-eth0:/tmp/cw.
 - **不要再加 `--no-xattrs`(无效)**:新版 macOS 内核会给所有文件自动打 `com.apple.provenance` 扩展属性,`xattr -cr` / `cp -X` / `ditto --noextattr` / `tar --no-xattrs` 一律清不掉(连新建副本都会被立即重新打上),它必然被写进包。服务器 GNU tar 解包时只是刷一串「忽略未知的扩展头关键字」警告——**无害,文件照常正确解出**;直接在解包侧 `2>/dev/null` 吞掉即可(step 3 的 `tar xzf … 2>/dev/null` 已加;`set -e` 下真错误仍会因非零退出中止,只吞警告文字)。
 
 另注:macOS `rm` 常被别名为 `trash`,删本机文件用 `find … -delete` 更稳。
+
+**在 pai 本机部署**(人在 pai 上时,不经 scp/ssh;gh 已登录):
+
+```bash
+D=/home/yusteven/cards-web; T=$(mktemp -d)
+gh run download "$(gh run list -R 334456777/cards-web -w build.yml -b main -L1 --json databaseId -q '.[0].databaseId')" -R 334456777/cards-web -n dist -D "$T"
+rm -rf $D/dist.new && cp -a "$T" $D/dist.new && chmod 755 $D/dist.new && rm -rf $D/dist && mv $D/dist.new $D/dist && rm -rf "$T"
+```
 
 CI 只构建产工件、不含部署(已明确否决在 CI 里加 deploy job / 写 pai-eth0)。
 
