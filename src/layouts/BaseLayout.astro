@@ -145,11 +145,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     const CARD_RATIO = 332.59947 / 238.11099;        // 正面 svg 长宽比(无图链接据此估起飞高度)
     const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
     type Rect = { x: number; y: number; w: number; h: number };
-    type Flight = { w: number; h: number; cx: number; cy: number; fromScale: number; dx: number; dy: number };
+    // x / y:落点(hero 真卡中心)在 .page-wrap 内的坐标;dx / dy:起飞点相对落点的偏移
+    type Flight = { w: number; h: number; x: number; y: number; fromScale: number; dx: number; dy: number };
     let origin: Rect | null = null;                  // 本次点击的起飞矩形;null = 非飞牌进入
     let activeFlight: (() => void) | null = null;    // 当前在飞那一程的收尾函数;换页时强制收尾,杜绝上一程的定时器/动画回调误伤下一程
 
     const heroCard = () => document.querySelector("main .card") as HTMLElement | null;
+    const pageWrap = () => document.querySelector(".page-wrap") as HTMLElement | null;
     const clearStages = () => document.querySelectorAll("#cardflip-stage").forEach((s) => s.remove());
     // 飞行起点态(offset 0):平移回库位 + 缩小 + 抵消克隆自带的 -2°。
     // mountStage 的 inline 初始 transform 与 playFlight 的首关键帧共用此式,确保逐字符一致、无跳变帧。
@@ -168,31 +170,43 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       return { x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, w, h };
     }
 
-    // 落点几何:真卡外框实际尺寸(offsetWidth/Height,不含 -2° 包围盒虚胖)、中心平移量,
+    // 真卡中心在 .page-wrap 内的坐标(旋转绕中心,包围盒中心即卡片中心);两者同随页面滚动,差值与滚动位置无关
+    function centerIn(card: HTMLElement, wrap: HTMLElement) {
+      const b = card.getBoundingClientRect(), o = wrap.getBoundingClientRect();
+      return { x: b.left + b.width / 2 - o.left, y: b.top + b.height / 2 - o.top };
+    }
+
+    // 落点几何:真卡外框实际尺寸(offsetWidth/Height,不含 -2° 包围盒虚胖)、落点(页面内坐标)、起飞偏移,
     // 与让克隆牌面在 t=0 等于库牌面屏宽的起飞缩放(以 hero 牌面布局宽为分母;
     // 用 offsetWidth 而非 gBCR——.card 的 -2° 旋转会让子元素包围盒虚胖)。
-    function computeFlight(from: Rect, card: HTMLElement, img: HTMLElement): Flight {
+    // 起飞矩形是点击时的视口坐标,起飞偏移按此刻的视口换算,之后整条航线都钉在页面上。
+    function computeFlight(from: Rect, card: HTMLElement, img: HTMLElement, wrap: HTMLElement): Flight {
       const box = card.getBoundingClientRect();
       const w = card.offsetWidth || box.width, h = card.offsetHeight || box.height;
       const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
       const imgW = img.offsetWidth || w * 0.8933;
-      return { w, h, cx, cy, fromScale: from.w / imgW, dx: from.x + from.w / 2 - cx, dy: from.y + from.h / 2 - cy };
+      const { x, y } = centerIn(card, wrap);
+      return { w, h, x, y, fromScale: from.w / imgW, dx: from.x + from.w / 2 - cx, dy: from.y + from.h / 2 - cy };
     }
 
-    // 在 hero 位挂一张克隆牌(舞台 + 克隆);克隆首帧呈 --shadow-rest,与库卡 hover 阴影一致,
+    function placeStage(stage: HTMLElement, g: Flight) {
+      stage.style.left = g.x - g.w / 2 + "px";
+      stage.style.top = g.y - g.h / 2 + "px";
+    }
+
+    // 在 hero 位挂一张克隆牌(舞台 + 克隆,挂进 .page-wrap,层级见 global.css);克隆首帧呈 --shadow-rest,与库卡 hover 阴影一致,
     // 浮起(cf-lift)延到 playFlight 提交首帧后再加,借 .card 的 box-shadow 0.5s 过渡渐渐离桌
-    function mountStage(card: HTMLElement, g: Flight): { stage: HTMLElement; fly: HTMLElement } {
+    function mountStage(card: HTMLElement, g: Flight, wrap: HTMLElement): { stage: HTMLElement; fly: HTMLElement } {
       const fly = card.cloneNode(true) as HTMLElement;
       fly.style.visibility = "";
       const stage = document.createElement("div");
       stage.id = "cardflip-stage";
-      stage.style.left = g.cx - g.w / 2 + "px";
-      stage.style.top = g.cy - g.h / 2 + "px";
+      placeStage(stage, g);
       stage.style.width = g.w + "px";
       stage.style.height = g.h + "px";
       stage.style.transform = liftFrom(g);           // append 前就摆成飞行起点,杜绝「base 态(hero 位/全尺寸/无旋)闪一帧」
       stage.append(fly);
-      document.body.append(stage);
+      wrap.append(stage);
       return { stage, fly };
     }
 
@@ -221,15 +235,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     }
 
     // 编排:克隆真卡从 from 飞到 card,落定后亮出真卡(首次落定生效,看门狗兜底)。
-    // land 只收自己这一程(清自己的看门狗与舞台),不全局清场——避免上一程的 land 误删下一程的飞行牌。
+    // land 只收自己这一程(清自己的看门狗、跟随循环与舞台),不全局清场——避免上一程的 land 误删下一程的飞行牌。
+    // 落点跟随真卡:舞台用页面坐标(position:absolute,相对 .page-wrap),飞行中滚动页面时,浏览器把飞行牌和真卡一起滚动
+    // (同在合成线程,零延迟、无抖动),落点永远是真卡此刻的位置;另每帧复核真卡在页面里的坐标,
+    // 布局变动挪动了真卡时,舞台随即移到新落点。落定时克隆与真卡重合,交接无跳变。
     function flyToCard(from: Rect, card: HTMLElement | null) {
       let landed = false;
       let timer = 0;
+      let raf = 0;
       let stage: HTMLElement | null = null;
       const land = () => {
         if (landed) return;
         landed = true;
         if (timer) { clearTimeout(timer); timer = 0; }
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
         if (stage) { stage.remove(); stage = null; }
         if (card) card.style.visibility = "";
         if (activeFlight === land) activeFlight = null;
@@ -237,15 +256,26 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       activeFlight = land;
 
       const img = card?.querySelector(".cardimg") as HTMLElement | null;
-      if (!card || !img) { land(); return; }
+      const wrap = pageWrap();
+      if (!card || !img || !wrap) { land(); return; }
 
-      const g = computeFlight(from, card, img);
+      const g = computeFlight(from, card, img, wrap);
+      const follow = () => {
+        if (landed || !stage) return;
+        const c = centerIn(card, wrap);
+        if (Math.abs(c.x - g.x) > 0.5 || Math.abs(c.y - g.y) > 0.5) {
+          g.x = c.x; g.y = c.y;
+          placeStage(stage, g);
+        }
+        raf = requestAnimationFrame(follow);
+      };
       // 下一帧(布局稳定)放飞克隆牌(root 无 view-transition 快照,见 global.css,单 rAF 即足够);看门狗已落定则不补建,避免孤儿克隆
-      requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => {
         if (landed) return;
-        const mounted = mountStage(card, g);
+        const mounted = mountStage(card, g, wrap);
         stage = mounted.stage;
         playFlight(mounted.stage, mounted.fly, g, land);
+        raf = requestAnimationFrame(follow);
       });
       timer = window.setTimeout(land, FLY + DROP + 800);   // 看门狗:rAF 未触发(标签后台)也能落定
     }
@@ -263,7 +293,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       origin = readOrigin(a);
     }, true);
 
-    // 换页瞬间:新页从纸色淡入;飞牌进入时先藏起目标 hero 卡(由克隆代飞)
+    // 换页瞬间:新页导航栏以外的内容从纸色淡入;飞牌进入时先藏起目标 hero 卡(由克隆代飞)
     document.addEventListener("astro:after-swap", () => {
       document.querySelector(".page-wrap")?.classList.add("cf-pagein");
       const card = heroCard();

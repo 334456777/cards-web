@@ -109,15 +109,19 @@ body::before {
 }
 
 /* ════════ 库 → 单卡页「飞牌落桌」转场 ════════ */
-/* 关掉 ClientRouter 的根 view-transition 快照:换页瞬时,顶层不会有 root 位图盖住飞行中的克隆牌。
-   背景换页由 .page-wrap 的 cf-page-in 从纸色淡入,与飞牌同时进行、不遮挡飞牌。 */
+/* 关掉 ClientRouter 的根 view-transition 快照:换页瞬时,顶层不会有 root 位图盖住飞行中的克隆牌。 */
 html { view-transition-name: none; }
+/* 换页:导航栏以外的内容从纸色淡入,与飞牌同时进行;导航栏各页相同,不淡入。
+   不淡 .page-wrap 整体——飞行舞台挂在 .page-wrap 里,整体淡入会让飞行牌一起变透明。
+   fill 用 backwards:淡入结束即不再作用,子元素不会长期成为层叠上下文。 */
 @keyframes cf-page-in { from { opacity: 0; } to { opacity: 1; } }
-.page-wrap.cf-pagein { animation: cf-page-in 0.5s ease both; }
-/* 飞行舞台(运行时注入):内含一张克隆的真卡,从原位移动放大到 hero 位 */
+.page-wrap.cf-pagein > :not(header):not(#cardflip-stage) { animation: cf-page-in 0.5s ease backwards; }
+/* 飞行舞台(运行时挂进 .page-wrap):内含一张克隆的真卡,从原位移动放大到 hero 位。
+   页面坐标(absolute,相对 .page-wrap):飞行中滚动页面时,舞台与 hero 真卡一起滚动,落定严丝合缝。
+   z-index 39 恰在吸顶导航栏(z-40)之下、正文之上:飞行牌和真卡一样会滑进导航栏底下,交接前后层级一致。 */
 #cardflip-stage {
-  position: fixed;
-  z-index: 90;
+  position: absolute;
+  z-index: 39;
   pointer-events: none;
   transform-origin: center;
   will-change: transform;

@@ -62,7 +62,10 @@ CI 只构建产工件、不含部署(已明确否决在 CI 里加 deploy job / �
 
 ### 库 → 单卡页「飞牌落桌」转场
 
-`BaseLayout.astro` 底部 `<script>`:委托拦截 `a[href^="/cards/"]` → 记原位置 → `navigate()` → `astro:after-swap` 藏目标 hero 卡 → `astro:page-load` 量真实矩形,让克隆牌从原位移动放大、过冲再落定(WAAPI,`#cardflip-stage`/`.cf-face`,样式在 `global.css` 须全局)。背景用 `html{view-transition-name:none}` + `.cf-pagein` 纸色淡入;`prefers-reduced-motion` 走普通 SPA 跳转。
+`BaseLayout.astro` 底部 `<script>`:委托拦截 `a[href^="/cards/"]` → 记原位置 → `navigate()` → `astro:after-swap` 藏目标 hero 卡 → `astro:page-load` 量真实矩形,让克隆牌从原位移动放大、过冲再落定(WAAPI,`#cardflip-stage`,样式在 `global.css` 须全局)。背景用 `html{view-transition-name:none}` + `.cf-pagein` 让导航栏以外的内容从纸色淡入;`prefers-reduced-motion` 走普通 SPA 跳转。
+
+- **飞行中可以滚动页面,落点随真卡移动**:舞台挂在 `.page-wrap` 里、用页面坐标(`position:absolute`),滚动时浏览器把飞行牌和真卡一起滚动(合成线程,无延迟无抖动);另每帧复核真卡位置,布局变动挪动了真卡也会跟过去。**勿改回 `position:fixed` 视口坐标**——飞行中一滚动,落定交接就会错位。
+- **舞台 `z-index:39`,恰在吸顶导航栏(`z-40`)之下**:飞行牌和真卡一样会滑进导航栏底下,交接前后层级一致。所以淡入只作用于 `.page-wrap` 的直接子元素(`header` 与舞台除外),不淡 `.page-wrap` 整体(整体 opacity 会让飞行牌一起变透明)。**页面顶层元素(`.page-wrap` 的直接子元素)不要自带 `animation`**,SPA 进入时会被淡入规则覆盖;要动画就放在内层元素上。
 
 ## 两个易踩坑(改交互前必读)
 
