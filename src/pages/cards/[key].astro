@@ -27,7 +27,7 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
 
 <BaseLayout title={`${card.name} ${card.sym}${rankTxt}`} description={`${card.name}(${card.sym}${rankTxt})的牌意:${card.tags.slice(0, 3).join("、")} —— 落差扑克牌体系中花色面 × 数字面的显义与隐义。`}>
   <!-- 面包屑 -->
-  <nav class="max-w-[1180px] mx-auto px-7 pt-[18px] font-sans text-[13.5px] text-ink-faint flex items-center gap-[9px] flex-wrap">
+  <nav class="max-w-[1180px] mx-auto px-8 pt-[18px] font-sans text-[13.5px] text-ink-faint flex items-center gap-[9px] flex-wrap">
     <a href="/library" class="text-ink-faint hover:text-coral">牌库</a>
     <span class="text-line">›</span>
     <a href={card.special ? "/library" : "/suits"} class="text-ink-faint hover:text-coral">{card.suitCN} {card.sym}</a>
@@ -35,9 +35,9 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
     <span class="font-medium" style={`color: ${card.accent}`}>{card.name}</span>
   </nav>
 
-  <main class="max-w-[1180px] mx-auto px-7 pb-[100px]">
+  <main class="max-w-[1180px] mx-auto px-8 pb-[100px]">
     <!-- HERO -->
-    <section class="grid grid-cols-1 md:grid-cols-[340px_1fr] gap-[54px] items-center py-10 pb-[30px]">
+    <section class="grid grid-cols-1 md:grid-cols-[320px_1fr] lg:grid-cols-[340px_1fr] gap-[36px] lg:gap-[54px] items-center py-10 pb-[30px]">
       <div class="flex justify-center order-first">
         <div class="card">
           <img class="cardimg" src={`/cards_svg/${card.key}.svg`} alt={card.name} />
@@ -46,7 +46,7 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
       </div>
       <div>
         <div class="font-sans text-[13px] tracking-[0.22em] uppercase text-gold font-bold mb-[10px]">{card.kicker}</div>
-        <h1 class="font-serif font-black text-[clamp(2.5rem,11.5vw,64px)] leading-[1.02] mb-[6px] tracking-[0.01em]">
+        <h1 class="font-serif font-black text-[clamp(2.5rem,11.5vw,64px)] md:text-[54px] lg:text-[64px] leading-[1.02] mb-[6px] tracking-[0.01em]">
           {card.name}<span class="ml-1" style={`color: ${card.accent}`}> {card.sym}</span>{rankTxt}
         </h1>
         <div class="font-sans text-[15px] text-ink-faint tracking-[0.04em] mb-5">{card.tags[0]} · {card.tags[1]}</div>
@@ -62,8 +62,9 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
           ))}
         </div>
         <p class="text-[19px] text-ink-soft max-w-[30em] leading-[1.72]">
-          <span class="float-left font-serif font-bold text-gold text-[62px] leading-[0.78] pt-[6px] pr-3">{card.lede.charAt(0)}</span>
-          <Fragment set:html={card.lede.slice(1)} />
+          {/* 「一」放大后只是一条横线,不像首字下沉,故以「一」开头时照常排 */}
+          {!card.lede.startsWith("一") && <span class="float-left font-serif font-bold text-gold text-[62px] leading-[0.78] pt-[6px] pr-3">{card.lede.charAt(0)}</span>}
+          <Fragment set:html={card.lede.startsWith("一") ? card.lede : card.lede.slice(1)} />
         </p>
       </div>
     </section>
@@ -112,18 +113,18 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
     </div>
 
     <!-- SUPERPOSITION · 叠加态开关(原生:JS 只切 body.reverse,标签 / 滑块 / 文案的翻面全由 CSS 承接) -->
-    <section class="sp max-w-[1080px] mx-auto mt-[54px] bg-[radial-gradient(140%_100%_at_50%_0%,#F7EFE0_0%,#F4EDE0_60%)] border border-[#d8ccb6] rounded-[18px] px-10 pt-[38px] pb-[42px] relative overflow-hidden">
+    <section class="sp max-w-[1080px] mx-auto mt-[54px] bg-[radial-gradient(140%_100%_at_50%_0%,#F7EFE0_0%,#F4EDE0_60%)] border border-[#d8ccb6] rounded-[18px] px-5 sm:px-10 pt-[38px] pb-[42px] relative overflow-hidden">
       <div class="font-sans text-[12.5px] tracking-[0.2em] uppercase text-[#B8893A] font-bold text-center mb-2">核心交互 · 叠加态</div>
       <p class="font-serif text-2xl text-center text-[#2B2722] mx-auto max-w-[24em] mb-[26px]">
         同一张牌,优势即劣势。拨动开关,在显义与隐义之间翻转——文字不变,只是语境翻面。
       </p>
 
-      <div class="flex items-center justify-center gap-5 mb-[30px]">
-        <span class="sp-lbl-pos font-serif text-[21px] font-bold tracking-[0.04em] transition-all duration-400 whitespace-nowrap">正义 · 显义</span>
+      <div class="flex items-center justify-center gap-4 sm:gap-5 mb-[30px]">
+        <span class="sp-lbl-pos font-serif text-[21px] font-bold tracking-[0.04em] transition-all duration-400 whitespace-nowrap"><span>正义</span><i class="sp-dot"> · </i><span>显义</span></span>
         <button type="button" class="sp-switch w-[86px] h-[42px] rounded-[30px] border-[1.5px] border-[#B8893A] bg-[#FAF6EF] cursor-pointer relative shrink-0 transition-colors duration-400 p-0" aria-label="切换正义 / 反义" aria-pressed="false">
           <span class="sp-knob absolute top-[3px] left-[3px] w-[34px] h-[34px] rounded-full shadow-[0_2px_6px_rgba(43,39,34,0.3)] transition-all duration-420"></span>
         </button>
-        <span class="sp-lbl-neg font-serif text-[21px] font-bold tracking-[0.04em] transition-all duration-400 whitespace-nowrap">反义 · 隐义</span>
+        <span class="sp-lbl-neg font-serif text-[21px] font-bold tracking-[0.04em] transition-all duration-400 whitespace-nowrap"><span>反义</span><i class="sp-dot"> · </i><span>隐义</span></span>
       </div>
 
       <div class="text-center font-serif">
@@ -214,7 +215,7 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         {card.combos.length ? card.combos.map((c) => (
           <div class:list={["border border-line rounded-xl bg-paper-deep p-[22px_24px] transition-all hover:border-coral hover:-translate-y-[2px] hover:shadow-[0_12px_26px_-16px_rgba(43,39,34,0.4)]", c.warn && "bg-[#f8ece9] border-[#d9a59c]"]}>
-            <div class="flex items-center gap-2 mb-[11px]">
+            <div class="flex flex-wrap items-center gap-2 mb-[11px]">
               {c.suits.map((s, i) => (
                 <Fragment>
                   {i > 0 && <span class="text-gold text-[15px]">+</span>}
@@ -385,7 +386,7 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
     border: 1px solid #d8ccb6;
     border-radius: 10px;
     padding: 16px 18px;
-    font-family: "Noto Sans SC", sans-serif;
+    font-family: var(--font-sans);
   }
   .aside .pin {
     font-size: 11px;
@@ -398,7 +399,7 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
     align-items: center;
     gap: 7px;
   }
-  .aside .pin::before { content: "❧"; font-family: "Noto Serif SC", serif; font-size: 15px; }
+  .aside .pin::before { content: "❧"; font-family: var(--font-serif); font-size: 15px; }
   .aside .body {
     font-size: 14px;
     line-height: 1.66;
@@ -418,6 +419,13 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
   .sp-lbl-neg { color: #8b8173; opacity: 0.6; }
   body.reverse .sp-lbl-pos { color: #8b8173; opacity: 0.6; }
   body.reverse .sp-lbl-neg { color: #A3372B; opacity: 1; }
+
+  .sp-dot { font-style: normal; }
+  /* 窄屏放不下「正义 · 显义 [开关] 反义 · 隐义」一行:标签各折成两行,开关居中 */
+  @media (max-width: 480px) {
+    .sp-lbl-pos, .sp-lbl-neg { display: flex; flex-direction: column; align-items: center; line-height: 1.35; }
+    .sp-dot { display: none; }
+  }
 
   .sp-knob { transform: translateX(0); background: #D97757; }
   body.reverse .sp-knob { transform: translateX(44px); background: #A3372B; }

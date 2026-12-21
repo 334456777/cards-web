@@ -51,5 +51,6 @@ for (const [pkg, w] of FONTS) {
   totalO += o; totalS += s;
   console.log(`  ${pkg}-${w}: ${Math.round(o / 1024)}KB → ${Math.round(s / 1024)}KB`);
 }
+execFileSync("python3", [join(ROOT, "scripts", "subset-symbols.py"), ROOT, textFile, join(OUT, "symbols.woff2")], { stdio: "inherit", env: { ...process.env, PYTHONUTF8: "1" } });
 rmSync(textFile);
 console.log(`总计: ${Math.round(totalO / 1024)}KB → ${Math.round(totalS / 1024)}KB`);

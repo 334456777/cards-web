@@ -58,7 +58,7 @@ import Divider from "../components/Divider.astro";
         <div class="flex items-start gap-[18px] mb-[26px]">
           <span class="font-serif font-black text-[50px] leading-[0.9] text-gold opacity-55 shrink-0 tracking-[-0.02em]">01</span>
           <div>
-            <h2 class="font-serif font-black text-[34px] leading-[1.15] whitespace-nowrap">核心理念</h2>
+            <h2 class="font-serif font-black text-[clamp(28px,8.8vw,34px)] leading-[1.15] whitespace-nowrap">核心理念</h2>
             <div class="font-sans text-sm text-ink-faint mt-[6px] tracking-[0.04em] font-medium">非线性 · 叠加态 · 优势即劣势</div>
           </div>
         </div>
@@ -80,53 +80,53 @@ import Divider from "../components/Divider.astro";
         <div class="flex items-start gap-[18px] mb-[26px]">
           <span class="font-serif font-black text-[50px] leading-[0.9] text-gold opacity-55 shrink-0 tracking-[-0.02em]">02</span>
           <div>
-            <h2 class="font-serif font-black text-[34px] leading-[1.15] whitespace-nowrap">四花色</h2>
+            <h2 class="font-serif font-black text-[clamp(28px,8.8vw,34px)] leading-[1.15] whitespace-nowrap">四花色</h2>
             <div class="font-sans text-sm text-ink-faint mt-[6px] tracking-[0.04em] font-medium">心之动 与 客观存在 · 阴阳互嵌</div>
           </div>
         </div>
         <div class="text-ink-soft">
           <p class="mb-5"><span class="float-left font-serif font-black text-gold text-[70px] leading-[0.72] pt-[7px] pr-[14px]">四</span>种花色分作两类:<strong class="text-ink font-bold">♥ 红桃</strong>与<strong class="text-ink font-bold">♠ 黑桃</strong>是<span class="text-gold font-medium">心之动</span>——带有偏向、关乎意志;<strong class="text-ink font-bold">♣ 梅花</strong>与<strong class="text-ink font-bold">♦ 方块</strong>是<span class="text-gold font-medium">客观存在</span>——无心之动、无所偏向,是同一存在的两面:显性与隐性、坍缩与未显化、实体与无形。四色相互嵌套、依存、转化,谁也离不开谁。</p>
 
-          <div class="border-t border-line py-[22px] grid grid-cols-[96px_1fr] gap-[22px] items-start">
-            <img loading="lazy" src="/cards_svg/hearts_A.svg" alt="红桃" class="w-24 block rounded-md shadow-[0_6px_16px_-8px_rgba(43,39,34,0.5)] bg-white aspect-[238/333]" />
+          <div class="border-t border-line py-[22px] grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-[18px] sm:gap-[22px] items-start">
+            <img loading="lazy" src="/cards_svg/hearts_A.svg" alt="红桃" class="w-full block rounded-md shadow-[0_6px_16px_-8px_rgba(43,39,34,0.5)] bg-white aspect-[238/333]" />
             <div>
-              <div class="flex items-baseline gap-3 mb-1"><span class="text-[26px] leading-none text-suit-red">♥</span><h3 class="font-serif font-bold text-[23px]">红桃</h3><span class="font-sans text-[13px] text-ink-faint tracking-[0.06em] font-medium">阳 · 心之动</span></div>
+              <div class="flex flex-wrap items-baseline gap-x-3 mb-1"><span class="text-[26px] leading-none text-suit-red">♥</span><h3 class="font-serif font-bold text-[23px] whitespace-nowrap">红桃</h3><span class="font-sans text-[13px] text-ink-faint tracking-[0.06em] font-medium">阳 · 心之动</span></div>
               <div class="mt-[10px] space-y-[7px]">
-                <div class="grid grid-cols-[62px_1fr] gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-coral pt-1">正向</span><span class="text-ink">积极、主动、勇敢、爱心、生命力、向上进取,带着创造的驱动力。</span></div>
-                <div class="grid grid-cols-[62px_1fr] gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-ink-faint pt-1">阴影</span><span>也可代表缺乏积极、缺乏勇敢、缺乏爱心;有勇无谋、麻木、乱方向,或太过好心、软弱;或这份勇敢被他人利用。</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-coral pt-1">正向</span><span class="text-ink">积极、主动、勇敢、爱心、生命力、向上进取,带着创造的驱动力。</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-ink-faint pt-1">阴影</span><span>也可代表缺乏积极、缺乏勇敢、缺乏爱心;有勇无谋、麻木、乱方向,或太过好心、软弱;或这份勇敢被他人利用。</span></div>
               </div>
             </div>
           </div>
 
-          <div class="border-t border-line py-[22px] grid grid-cols-[96px_1fr] gap-[22px] items-start">
-            <img loading="lazy" src="/cards_svg/spades_A.svg" alt="黑桃" class="w-24 block rounded-md shadow-[0_6px_16px_-8px_rgba(43,39,34,0.5)] bg-white aspect-[238/333]" />
+          <div class="border-t border-line py-[22px] grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-[18px] sm:gap-[22px] items-start">
+            <img loading="lazy" src="/cards_svg/spades_A.svg" alt="黑桃" class="w-full block rounded-md shadow-[0_6px_16px_-8px_rgba(43,39,34,0.5)] bg-white aspect-[238/333]" />
             <div>
-              <div class="flex items-baseline gap-3 mb-1"><span class="text-[26px] leading-none text-ink">♠</span><h3 class="font-serif font-bold text-[23px]">黑桃</h3><span class="font-sans text-[13px] text-ink-faint tracking-[0.06em] font-medium">阴 · 心之动</span></div>
+              <div class="flex flex-wrap items-baseline gap-x-3 mb-1"><span class="text-[26px] leading-none text-ink">♠</span><h3 class="font-serif font-bold text-[23px] whitespace-nowrap">黑桃</h3><span class="font-sans text-[13px] text-ink-faint tracking-[0.06em] font-medium">阴 · 心之动</span></div>
               <div class="mt-[10px] space-y-[7px]">
-                <div class="grid grid-cols-[62px_1fr] gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-coral pt-1">正向</span><span class="text-ink">承载、沉淀、厚重、基底、潜能、深入挖掘、包容;也是休整、优化、改进,谦虚、稳重、沉着、冷静。</span></div>
-                <div class="grid grid-cols-[62px_1fr] gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-ink-faint pt-1">阴影</span><span>破坏、抽离、消亡;也可指自私、视野狭隘、自大傲慢、内心混乱,或反向的扩张打破。</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-coral pt-1">正向</span><span class="text-ink">承载、沉淀、厚重、基底、潜能、深入挖掘、包容;也是休整、优化、改进,谦虚、稳重、沉着、冷静。</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-ink-faint pt-1">阴影</span><span>破坏、抽离、消亡;也可指自私、视野狭隘、自大傲慢、内心混乱,或反向的扩张打破。</span></div>
               </div>
             </div>
           </div>
 
-          <div class="border-t border-line py-[22px] grid grid-cols-[96px_1fr] gap-[22px] items-start">
-            <img loading="lazy" src="/cards_svg/clubs_A.svg" alt="梅花" class="w-24 block rounded-md shadow-[0_6px_16px_-8px_rgba(43,39,34,0.5)] bg-white aspect-[238/333]" />
+          <div class="border-t border-line py-[22px] grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-[18px] sm:gap-[22px] items-start">
+            <img loading="lazy" src="/cards_svg/clubs_A.svg" alt="梅花" class="w-full block rounded-md shadow-[0_6px_16px_-8px_rgba(43,39,34,0.5)] bg-white aspect-[238/333]" />
             <div>
-              <div class="flex items-baseline gap-3 mb-1"><span class="text-[26px] leading-none text-ink">♣</span><h3 class="font-serif font-bold text-[23px]">梅花</h3><span class="font-sans text-[13px] text-ink-faint tracking-[0.06em] font-medium">阳(黑色)· 客观存在</span></div>
+              <div class="flex flex-wrap items-baseline gap-x-3 mb-1"><span class="text-[26px] leading-none text-ink">♣</span><h3 class="font-serif font-bold text-[23px] whitespace-nowrap">梅花</h3><span class="font-sans text-[13px] text-ink-faint tracking-[0.06em] font-medium">阳(黑色)· 客观存在</span></div>
               <div class="mt-[10px] space-y-[7px]">
-                <div class="grid grid-cols-[62px_1fr] gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-coral pt-1">正向</span><span class="text-ink">已坍缩 / 显化,具象、实体、可见——有形的行动、思想、成果与产品。</span></div>
-                <div class="grid grid-cols-[62px_1fr] gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-ink-faint pt-1">阴影</span><span>固化、被有形的思想智慧所困;或缺少行动、缺乏建树、尚未结果。</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-coral pt-1">正向</span><span class="text-ink">已坍缩 / 显化,具象、实体、可见——有形的行动、思想、成果与产品。</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-ink-faint pt-1">阴影</span><span>固化、被有形的思想智慧所困;或缺少行动、缺乏建树、尚未结果。</span></div>
               </div>
             </div>
           </div>
 
-          <div class="border-t border-line py-[22px] grid grid-cols-[96px_1fr] gap-[22px] items-start">
-            <img loading="lazy" src="/cards_svg/diamonds_A.svg" alt="方块" class="w-24 block rounded-md shadow-[0_6px_16px_-8px_rgba(43,39,34,0.5)] bg-white aspect-[238/333]" />
+          <div class="border-t border-line py-[22px] grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-[18px] sm:gap-[22px] items-start">
+            <img loading="lazy" src="/cards_svg/diamonds_A.svg" alt="方块" class="w-full block rounded-md shadow-[0_6px_16px_-8px_rgba(43,39,34,0.5)] bg-white aspect-[238/333]" />
             <div>
-              <div class="flex items-baseline gap-3 mb-1"><span class="text-[26px] leading-none text-suit-red">♦</span><h3 class="font-serif font-bold text-[23px]">方块</h3><span class="font-sans text-[13px] text-ink-faint tracking-[0.06em] font-medium">阴(红色)· 客观存在</span></div>
+              <div class="flex flex-wrap items-baseline gap-x-3 mb-1"><span class="text-[26px] leading-none text-suit-red">♦</span><h3 class="font-serif font-bold text-[23px] whitespace-nowrap">方块</h3><span class="font-sans text-[13px] text-ink-faint tracking-[0.06em] font-medium">阴(红色)· 客观存在</span></div>
               <div class="mt-[10px] space-y-[7px]">
-                <div class="grid grid-cols-[62px_1fr] gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-coral pt-1">正向</span><span class="text-ink">未显化 / 潜在,概率场、无尽可能;规则、边界、形状,可塑性强。</span></div>
-                <div class="grid grid-cols-[62px_1fr] gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-ink-faint pt-1">阴影</span><span>未行动、未建树、未探索;或太固化、偏向太多。</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-coral pt-1">正向</span><span class="text-ink">未显化 / 潜在,概率场、无尽可能;规则、边界、形状,可塑性强。</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-ink-faint pt-1">阴影</span><span>未行动、未建树、未探索;或太固化、偏向太多。</span></div>
               </div>
             </div>
           </div>
@@ -155,7 +155,7 @@ import Divider from "../components/Divider.astro";
         <div class="flex items-start gap-[18px] mb-[26px]">
           <span class="font-serif font-black text-[50px] leading-[0.9] text-gold opacity-55 shrink-0 tracking-[-0.02em]">03</span>
           <div>
-            <h2 class="font-serif font-black text-[34px] leading-[1.15] whitespace-nowrap">花色组合</h2>
+            <h2 class="font-serif font-black text-[clamp(28px,8.8vw,34px)] leading-[1.15] whitespace-nowrap">花色组合</h2>
             <div class="font-sans text-sm text-ink-faint mt-[6px] tracking-[0.04em] font-medium">嵌套 · 依存 · 转化</div>
           </div>
         </div>
@@ -224,7 +224,7 @@ import Divider from "../components/Divider.astro";
         <div class="flex items-start gap-[18px] mb-[26px]">
           <span class="font-serif font-black text-[50px] leading-[0.9] text-gold opacity-55 shrink-0 tracking-[-0.02em]">04</span>
           <div>
-            <h2 class="font-serif font-black text-[34px] leading-[1.15] whitespace-nowrap">数字层次 1–K</h2>
+            <h2 class="font-serif font-black text-[clamp(28px,8.8vw,34px)] leading-[1.15] whitespace-nowrap">数字层次 1–K</h2>
             <div class="font-sans text-sm text-ink-faint mt-[6px] tracking-[0.04em] font-medium">十三层落差</div>
           </div>
         </div>
@@ -304,7 +304,7 @@ import Divider from "../components/Divider.astro";
         <div class="flex items-start gap-[18px] mb-[26px]">
           <span class="font-serif font-black text-[50px] leading-[0.9] text-gold opacity-55 shrink-0 tracking-[-0.02em]">05</span>
           <div>
-            <h2 class="font-serif font-black text-[34px] leading-[1.15] whitespace-nowrap">解牌方法</h2>
+            <h2 class="font-serif font-black text-[clamp(28px,8.8vw,34px)] leading-[1.15] whitespace-nowrap">解牌方法</h2>
             <div class="font-sans text-sm text-ink-faint mt-[6px] tracking-[0.04em] font-medium">花色面 × 数字面 → 合成</div>
           </div>
         </div>
@@ -370,7 +370,14 @@ import Divider from "../components/Divider.astro";
       });
     }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
     secs.forEach(s => { if (s) io.observe(s); });
-    teardown = () => { document.removeEventListener('scroll', onScroll); io.disconnect(); };
+    // 目录条吸顶时,锚点跳转要把它的高度(随宽度折成 1~4 行)也让出来,否则章节标题会被盖住
+    const mtoc = document.querySelector<HTMLElement>('.mtoc');
+    const ro = new ResizeObserver(() => {
+      const h = mtoc && getComputedStyle(mtoc).position === 'sticky' ? mtoc.offsetHeight : 0;
+      secs.forEach(s => { if (s) s.style.scrollMarginTop = (h ? 67 + h + 16 : 96) + 'px'; });
+    });
+    if (mtoc) ro.observe(mtoc);
+    teardown = () => { ro.disconnect(); document.removeEventListener('scroll', onScroll); io.disconnect(); };
   }
   document.addEventListener('astro:page-load', initTutorial);
   document.addEventListener('astro:before-swap', () => { if (teardown) { teardown(); teardown = null; } });
@@ -391,7 +398,7 @@ import Divider from "../components/Divider.astro";
   }
   .toc-list li a::before {
     content: counter(toc, decimal-leading-zero);
-    font-family: "Noto Serif SC", serif;
+    font-family: var(--font-serif);
     font-size: 12px;
     color: #B8893A;
     font-weight: 700;
@@ -404,13 +411,15 @@ import Divider from "../components/Divider.astro";
 
   /* 移动端目录 .mtoc */
   .mtoc { display: none; }
-  @media (max-width: 980px) {
+  /* 与侧栏目录的 lg 断点(1024px)衔接,任何宽度都恰有一个目录 */
+  @media (max-width: 1023.98px) {
     .mtoc {
       display: block;
       position: sticky;
       top: 67px;
       z-index: 30;
       background: rgba(250, 246, 239, 0.94);
+      -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid #d8ccb6;
       margin: 0 -32px 24px;
@@ -421,7 +430,7 @@ import Divider from "../components/Divider.astro";
       flex-wrap: wrap;
       gap: 8px;
       padding: 0 32px;
-      font-family: "Noto Sans SC", sans-serif;
+      font-family: var(--font-sans);
     }
     .mtoc a {
       flex: none;
@@ -443,9 +452,9 @@ import Divider from "../components/Divider.astro";
       color: #fff;
     }
   }
-  @media (max-width: 760px) {
-    .mtoc { margin: 0 -20px 22px; }
-    .mtoc-inner { padding: 0 20px; }
+  /* 横屏手机等矮视口:目录条不吸顶,免得占掉半屏 */
+  @media (max-height: 600px) {
+    .mtoc { position: static; }
   }
 
   /* aside 旁注 */
@@ -455,8 +464,10 @@ import Divider from "../components/Divider.astro";
     border: 1px solid #d8ccb6;
     border-radius: 10px;
     padding: 15px 17px;
-    font-family: "Noto Sans SC", sans-serif;
+    font-family: var(--font-sans);
   }
+  /* 紧跟在列表后的旁注:与列表底线拉开距离 */
+  :is(ol, ul) + .aside { margin-top: 28px; }
   .aside .pin {
     font-size: 11px;
     letter-spacing: 0.18em;
@@ -470,7 +481,7 @@ import Divider from "../components/Divider.astro";
   }
   .aside .pin::before {
     content: "❧";
-    font-family: "Noto Serif SC", serif;
+    font-family: var(--font-serif);
     font-size: 15px;
   }
   .aside .body {

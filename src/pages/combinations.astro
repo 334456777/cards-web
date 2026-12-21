@@ -282,7 +282,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
     letter-spacing: 0.06em;
     text-align: center;
     font-weight: 700;
-    font-family: "Noto Sans SC", sans-serif;
+    font-family: var(--font-sans);
   }
   .mcell {
     aspect-ratio: 1;
@@ -329,7 +329,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
     font-size: 12.5px;
     color: #8b8173;
     flex-wrap: wrap;
-    font-family: "Noto Sans SC", sans-serif;
+    font-family: var(--font-sans);
   }
   .mlegend span {
     display: flex;
@@ -384,13 +384,13 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
   .detail :global(.dkeys .s.k) { color: #2B2722; }
   .detail :global(.dkeys .plus) { color: #B8893A; font-size: 22px; }
   .detail :global(h3) {
-    font-family: "Noto Serif SC", serif;
+    font-family: var(--font-serif);
     font-weight: 900;
     font-size: 30px;
     margin: 6px 0 2px;
   }
   .detail :global(.dyy) {
-    font-family: "Noto Sans SC", sans-serif;
+    font-family: var(--font-sans);
     font-size: 13px;
     color: #8b8173;
     letter-spacing: 0.05em;
@@ -398,7 +398,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
   }
   .detail :global(.drow) { margin-bottom: 15px; }
   .detail :global(.drl) {
-    font-family: "Noto Sans SC", sans-serif;
+    font-family: var(--font-sans);
     font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -437,13 +437,13 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
   .detail :global(.empty-keys .plus) { color: #B8893A; font-size: 22px; }
   .detail :global(.eg) { font-size: 40px; color: #d8ccb6; margin-bottom: 12px; }
   .detail :global(.et) {
-    font-family: "Noto Serif SC", serif;
+    font-family: var(--font-serif);
     font-size: 21px;
     color: #5b5246;
     margin-bottom: 8px;
   }
   .detail :global(.ed) {
-    font-family: "Noto Sans SC", sans-serif;
+    font-family: var(--font-sans);
     font-size: 14px;
     max-width: 24em;
     line-height: 1.6;
@@ -455,7 +455,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
     align-items: center;
     gap: 9px;
     flex-wrap: wrap;
-    font-family: "Noto Sans SC", sans-serif;
+    font-family: var(--font-sans);
     margin-bottom: 22px;
   }
   .flabel {
@@ -513,10 +513,13 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
     box-shadow: 0 16px 30px -18px rgba(43, 39, 34, 0.45);
   }
   .gcard.hide { display: none; }
+  /* 右侧留出「精选 / 特例」角标的位置,名称过长时折行而不是钻到角标底下 */
   .gcard .gkeys {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 4px 8px;
+    padding-right: 52px;
     margin-bottom: 8px;
   }
   .gcard .gkeys .s {
@@ -527,7 +530,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
   .gcard .gkeys .s.k { color: #2B2722; }
   .gcard .gkeys .plus { color: #B8893A; font-size: 16px; }
   .gcard .gkeys .name {
-    font-family: "Noto Serif SC", serif;
+    font-family: var(--font-serif);
     font-weight: 700;
     font-size: 19px;
     margin-left: 7px;
@@ -535,7 +538,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
   }
   .gcard .gkeys .name.warn-name { color: #A3372B; }
   .gcard .gyy {
-    font-family: "Noto Sans SC", sans-serif;
+    font-family: var(--font-sans);
     font-size: 13px;
     color: #8b8173;
     letter-spacing: 0.05em;
@@ -543,7 +546,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
   }
   .gcard .grow { margin-bottom: 11px; }
   .gcard .grl {
-    font-family: "Noto Sans SC", sans-serif;
+    font-family: var(--font-sans);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -565,7 +568,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
     position: absolute;
     top: 18px;
     right: 20px;
-    font-family: "Noto Sans SC", sans-serif;
+    font-family: var(--font-sans);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -595,8 +598,5 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
     .gallery {
       grid-template-columns: 1fr;
     }
-  }
-  @media (max-width: 760px) {
-    main { padding: 0 18px 70px; }
   }
 </style>
