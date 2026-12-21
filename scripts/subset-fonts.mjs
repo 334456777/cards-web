@@ -1,11 +1,11 @@
 // 字体子集化:扫 dist/ 所有渲染产物提取实际用到的字符,从 @fontsource 源字体裁出
-// 只含这些字符的 woff2 到 public/fonts/。中文全集每字重 1MB+,裁后通常降到 ~200-300KB。
+// 只含这些字符的 woff2 到 src/assets/fonts/。中文全集每字重 1MB+,裁后通常降到 ~200-300KB。
 //
 // 用法:先 `npm run build` 生成最新 dist(脚本从渲染后的 HTML 提字,覆盖 54 张牌的动态合成内容),
 // 再 `npm run fonts`,然后再 `npm run build` 让子集字体进产物。改文案 / 加卡后需重跑本脚本。
 //
 // 依赖:python3 + fonttools + brotli(pip3 install fonttools brotli)。子集字体已 commit 进仓库,
-// 故 CI 的 npm run build 无需 python——它只是把 public/fonts/ 拷进 dist。
+// 故 CI 的 npm run build 无需 python——Vite 会把 src/assets/fonts/ 打包成带内容哈希的文件。
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, statSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const DIST = join(ROOT, "dist");
-const OUT = join(ROOT, "public", "fonts");
+const OUT = join(ROOT, "src", "assets", "fonts");
 // [包名, 字重] —— 对应 global.css 用到的 6 个 @font-face
 const FONTS = [
   ["noto-serif-sc", 400], ["noto-serif-sc", 700], ["noto-serif-sc", 900],
