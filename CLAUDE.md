@@ -25,28 +25,55 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 构建走 **GitHub Actions**(`.github/workflows/build.yml`):push 到 `main` 且命中代码 `paths`(`src/` `public/` `astro.config.mjs` `package*.json` `tsconfig.json` 或工作流自身),或手动 `workflow_dispatch`,即在 Linux + Node 22 跑 `npm ci && npm run build`,上传 `dist/` 工件 `dist`。`pai-eth0` 是内网/VPN 地址、托管 runner 不可达,故**部署 = 本机下载工件 + 同步**:
 
 ```powershell
-# 1. 提交并推送 → 触发 CI 构建(Actions 页看绿勾)
+# 1. 提交并推送 → 触发 CI 构建
 git add -A && git commit -m "..." && git push origin main
 
-# 2. 拉最近一次 main 构建的 dist 工件、解到 ./dist/(gh 已装并登录;或网页 Artifacts 下载 dist.zip)
-gh run download "$(gh run list -w build.yml -b main -L1 --json databaseId -q '.[0].databaseId')" -n dist -D dist
-
-# 3. 打包 → 上传 → 服务器端原子替换 dist(免密;建 dist.new 再瞬时 mv 顶替,避免半成品)
-tar czf "$env:TEMP\cw.tgz" -C dist . && scp "$env:TEMP\cw.tgz" pai-eth0:/tmp/cw.tgz && ssh pai-eth0 'set -e; D=/home/yusteven/cards-web; rm -rf $D/dist.new; mkdir -p $D/dist.new; tar xzf /tmp/cw.tgz -C $D/dist.new 2>/dev/null; rm -rf $D/dist; mv $D/dist.new $D/dist; rm -f /tmp/cw.tgz'
+# 2. 按当前提交号找到它的构建,等成功后下载工件 → 打包上传 → 服务器端整目录替换
+#    整块一起执行:任何一步失败即中止,不会动线上(需 PowerShell 7.4+;gh 已登录,ssh 免密)
+& {
+  $srv = 'pai-eth0'   # 本机 ~/.ssh/config 里的别名,有的机器上叫 pai
+  $ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true
+  $sha = git rev-parse HEAD; $id = $null
+  foreach ($i in 1..20) {   # 刚推送时构建可能还没出现在列表里,最多等约 1 分钟
+    $id = gh run list -w build.yml -c $sha -L1 --json databaseId -q '.[].databaseId'
+    if ($id) { break }; Start-Sleep 3
+  }
+  if (-not $id) { throw "提交 $sha 没有对应的 CI 构建(只改文档不会触发,也无需部署)" }
+  gh run watch $id --exit-status --interval 5
+  $t = Join-Path $env:TEMP "cw-$sha"; if (Test-Path $t) { Remove-Item $t -Recurse -Force }
+  gh run download $id -n dist -D $t
+  if (-not (Test-Path "$t/index.html")) { throw '工件里没有 index.html' }
+  & "$env:SystemRoot\System32\tar.exe" czf "$env:TEMP\cw.tgz" -C $t .   # 写明系统自带的 tar:PATH 里若先找到 Git 的 GNU tar,会把 C: 当成远程主机
+  scp "$env:TEMP\cw.tgz" "${srv}:/tmp/cw.tgz"
+  ssh $srv 'set -e; D=/home/yusteven/cards-web; rm -rf $D/dist.new; mkdir -p $D/dist.new; tar xzf /tmp/cw.tgz -C $D/dist.new 2>/dev/null; rm -rf $D/dist; mv $D/dist.new $D/dist; rm -f /tmp/cw.tgz'
+  Remove-Item $t, "$env:TEMP\cw.tgz" -Recurse -Force
+}
 ```
 
-⚠️ **从 macOS 本机部署**:上面是 Windows PowerShell 写法。zsh 下临时包走 `/tmp/cw.tgz`,打包用普通写法即可:`COPYFILE_DISABLE=1 tar -czf /tmp/cw.tgz -C dist .`。要点两条:
+两套命令都**按提交号取构建**,勿改回「取最近一次」(`-b main -L1`):刚推送时列表里最新的往往还是上一次构建,会把旧版再部署一遍。
+
+⚠️ **从 macOS 本机部署**:上面是 Windows PowerShell 写法。zsh 下找构建、等待与下载照抄后文 pai 那套的写法,临时包走 `/tmp/cw.tgz`,打包用普通写法即可:`COPYFILE_DISABLE=1 tar -czf /tmp/cw.tgz -C dist .`。要点两条:
 - `COPYFILE_DISABLE=1` 防把资源派生打成 `._*`(AppleDouble)成员被服务器 GNU tar 还原进 `dist/` 污染线上;模式标志须写成 `-czf`(带 `-`、放最前),否则系统自带的 **bsdtar** 会因 `--no-xattrs czf` 这类「长选项在前、`czf` 不带 `-`」的老式写法报 `Must specify one of -c…`。
-- **不要再加 `--no-xattrs`(无效)**:新版 macOS 内核会给所有文件自动打 `com.apple.provenance` 扩展属性,`xattr -cr` / `cp -X` / `ditto --noextattr` / `tar --no-xattrs` 一律清不掉(连新建副本都会被立即重新打上),它必然被写进包。服务器 GNU tar 解包时只是刷一串「忽略未知的扩展头关键字」警告——**无害,文件照常正确解出**;直接在解包侧 `2>/dev/null` 吞掉即可(step 3 的 `tar xzf … 2>/dev/null` 已加;`set -e` 下真错误仍会因非零退出中止,只吞警告文字)。
+- **不要再加 `--no-xattrs`(无效)**:新版 macOS 内核会给所有文件自动打 `com.apple.provenance` 扩展属性,`xattr -cr` / `cp -X` / `ditto --noextattr` / `tar --no-xattrs` 一律清不掉(连新建副本都会被立即重新打上),它必然被写进包。服务器 GNU tar 解包时只是刷一串「忽略未知的扩展头关键字」警告——**无害,文件照常正确解出**;直接在解包侧 `2>/dev/null` 吞掉即可(上面 ssh 那行的 `tar xzf … 2>/dev/null` 已加;`set -e` 下真错误仍会因非零退出中止,只吞警告文字)。
 
 另注:macOS `rm` 常被别名为 `trash`,删本机文件用 `find … -delete` 更稳。
 
 **在 pai 本机部署**(人在 pai 上时,不经 scp/ssh;gh 已登录):
 
 ```bash
-D=/home/yusteven/cards-web; T=$(mktemp -d)
-gh run download "$(gh run list -R 334456777/cards-web -w build.yml -b main -L1 --json databaseId -q '.[0].databaseId')" -R 334456777/cards-web -n dist -D "$T"
-rm -rf $D/dist.new && cp -a "$T" $D/dist.new && chmod 755 $D/dist.new && rm -rf $D/dist && mv $D/dist.new $D/dist && rm -rf "$T"
+# 在仓库目录里、推送之后整块执行;括号子 shell + set -e:任何一步失败即中止,不会动线上
+( set -e
+  D=/home/yusteven/cards-web; T=$(mktemp -d); SHA=$(git rev-parse HEAD); ID=
+  for i in $(seq 20); do   # 刚推送时构建可能还没出现在列表里,最多等约 1 分钟
+    ID=$(gh run list -w build.yml -c "$SHA" -L1 --json databaseId -q '.[].databaseId')
+    [ -n "$ID" ] && break; sleep 3
+  done
+  [ -n "$ID" ] || { echo "提交 $SHA 没有对应的 CI 构建(只改文档不会触发,也无需部署)"; exit 1; }
+  gh run watch "$ID" --exit-status --interval 5
+  gh run download "$ID" -n dist -D "$T"; test -s "$T/index.html"
+  rm -rf $D/dist.new; cp -a "$T" $D/dist.new; chmod 755 $D/dist.new
+  rm -rf $D/dist; mv $D/dist.new $D/dist; rm -rf "$T"
+)
 ```
 
 CI 只构建产工件、不含部署(已明确否决在 CI 里加 deploy job / 写 pai-eth0)。
