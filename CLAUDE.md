@@ -18,6 +18,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 部署到 pai-eth0(构建走 CI,同步在本机)
 
+**部署铁律:只部署 CI/CD(GitHub Actions)产出的 `dist` 工件。** 不为部署做本地构建,本地 `npm run build` 的产物(仅供验证与字体子集化)一律不得上线;也不直接修改生效中的 `/home/yusteven/cards-web/dist` 里的任何文件——要改线上内容,就改源码 → 推送 → 等 CI 构建成功 → 按下文用对应提交的工件整目录替换。
+
 静态站点根是 `pai-eth0` 上的 `/home/yusteven/cards-web/dist`,由 nginx 直接提供(`root` 指向它,`try_files $uri $uri/index.html`,404 用 `/404.html`;配置在 pai 的 `/etc/nginx/sites-available/cards.yusteven.com`,不入库),没有常驻进程,换完目录即生效。`pai-eth0` 本机经 `~/.ssh/config` 别名连接(走 VPN,密钥 `~/.ssh/id_ed25519_pai`,公钥已授权,**部署全程免密**)。
 
 构建走 **GitHub Actions**(`.github/workflows/build.yml`):push 到 `main` 且命中代码 `paths`(`src/` `public/` `astro.config.mjs` `package*.json` `tsconfig.json` 或工作流自身),或手动 `workflow_dispatch`,即在 Linux + Node 22 跑 `npm ci && npm run build`,上传 `dist/` 工件 `dist`。`pai-eth0` 是内网/VPN 地址、托管 runner 不可达,故**部署 = 本机下载工件 + 同步**:
