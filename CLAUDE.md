@@ -93,6 +93,7 @@ CI 只构建产工件、不含部署(已明确否决在 CI 里加 deploy job / �
 
 `BaseLayout.astro` 的 `<head>` 引了 `<ClientRouter />`,换页不刷新。**交互脚本必须在 `astro:page-load` 里(重新)初始化,离开页面前在 `astro:before-swap` 里清理**(否则换页后失效 / 监听泄漏):
 
+- 牌库筛选在 `src/lib/libraryFilter.ts`(`library` 与单卡页都引入):条件写在地址栏查询串,`astro:before-swap` 时就在新文档上筛好(滚动恢复才准),单卡页面包屑「牌库」经 `data-library-back` 带回条件。改地址用 `replaceState` 时**必须传回 `history.state`**,路由靠它记历史序号与滚动。
 - `library`/`tutorial`/`divination` 用 `astro:page-load`;后两者 scroll/IntersectionObserver 需在 `before-swap` 断开,且**用各自独立元素 id**(tutorial:`progress`/`c1..c5`/`data-t`;divination:`dvprogress`/`d1..d7`/`data-d`)避免串扰。
 - `suits`/`combinations` 的 `define:vars` 脚本用 `window.__xxxBound` 守卫 + `astro:page-load`。
 - 单卡页的叠加态开关(`.sp-switch`)在 `astro:page-load` 里给按钮绑定点击、切换 `document.body.classList` 的 `reverse`;标签 / 滑块 / 显义隐义文案的翻面全由 `[key].astro` 作用域 `<style>` 里的 `body.reverse …` 规则承接。`reverse` 的换页复位已在 `BaseLayout.astro` 的 `astro:before-swap` 统一 `remove`,故开关脚本无需自清理。

@@ -28,7 +28,7 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
 <BaseLayout title={`${card.name} ${card.sym}${rankTxt}`} description={`${card.name}(${card.sym}${rankTxt})的牌意:${card.tags.slice(0, 3).join("、")} —— 落差扑克牌体系中花色面 × 数字面的显义与隐义。`}>
   <!-- 面包屑 -->
   <nav class="max-w-[1180px] mx-auto px-8 pt-[18px] font-sans text-[13.5px] text-ink-faint flex items-center gap-[9px] flex-wrap">
-    <a href="/library" class="text-ink-faint hover:text-coral">牌库</a>
+    <a data-library-back href="/library" class="text-ink-faint hover:text-coral">牌库</a>
     <span class="text-line">›</span>
     <a href={card.special ? "/library" : "/suits"} class="text-ink-faint hover:text-coral">{card.suitCN} {card.sym}</a>
     <span class="text-line">›</span>
@@ -439,6 +439,8 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
 </style>
 
 <script>
+  import "../../lib/libraryFilter"; // 让面包屑「牌库」与后退都保留筛选条件
+
   // 叠加态开关:点击切换 body.reverse(标签 / 滑块 / 文案的翻面全由页面 CSS 承接)。
   // 换页时的 body.reverse 复位已在 BaseLayout 的 astro:before-swap 里统一处理,故此处只需(重新)绑定按钮。
   document.addEventListener("astro:page-load", () => {
