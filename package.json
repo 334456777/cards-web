@@ -21,6 +21,7 @@
     "tailwindcss": "^4.3.1"
   },
   "devDependencies": {
-    "@fontsource/noto-sans-symbols-2": "^5.3.1"
+    "@fontsource/noto-sans-symbols-2": "^5.3.1",
+    "cf": "^1.4.0"
   }
 }
