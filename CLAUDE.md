@@ -16,67 +16,64 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run fonts` —— 字体子集化(`scripts/subset-fonts.mjs`):扫 `dist/` 渲染产物的实际用字,从 `@fontsource` 源裁出只含这些字的 woff2 到 `src/assets/fonts/`(每字重 1MB+ → ~230-300KB,消中文大字体 FOUT 跳变)。**流程:先 `npm run build` 出 dist → `npm run fonts` → 再 `npm run build` 让子集进产物;改文案/加卡引入新字后必须重跑**,否则新字无字形。花色与花饰符号(♥♠♦♣★❦→① 等)不在 Noto SC 简体子集里,由同一脚本调 `scripts/subset-symbols.py` 合成 `symbols.woff2`(字体族 `Site Symbols`,排在 `--font-serif/--font-sans` 首位),否则各平台用系统字体兜底、大小不一,iOS 还可能变彩色 emoji;**作用域样式里写字体一律用 `var(--font-serif)` / `var(--font-sans)`,勿写死字体名**;用了 `global.css` 里 `unicode-range` 之外的新符号要一并补上。需本机 `python3 + fonttools + brotli`;子集 woff2 已 commit,故 CI 的 `npm run build` 无需 python(Vite 把字体打包成带内容哈希的 `/_astro/*.woff2`,换字体即换地址,不受 CDN 旧缓存影响;**勿移回 `public/`**)。字体声明在 `global.css` 的 6 个 `@font-face`(`font-display:optional`)+ `BaseLayout` 首屏 preload 三个关键字重(`?url` 导入,须与 `@font-face` 指向同一文件)。
 - **`npm run build` 三平台(含 Windows 本机)一致可跑**:`content.config.ts` 的 glob `base` 必须传 file URL(`new URL("./content/xxx/", import.meta.url)`)——这是 Astro 文档钦定的「absolute file URL」形态。**勿改回 `path.join(__dirname, …)` 绝对路径字符串**:Windows 上盘符 `C:` 会被 glob loader 的 `new URL(base, root)` 误判为 scheme、`fileURLToPath` 抛 "must be of scheme file"(Linux 以 `/` 开头侥幸不炸,故仅 Windows 受害)。
 
-## 部署到 pai-eth0(构建走 CI,同步在本机)
+## 部署到 Cloudflare Workers(构建走 CI,部署在本机)
 
-**部署铁律:只部署 CI/CD(GitHub Actions)产出的 `dist` 工件。** 不为部署做本地构建,本地 `npm run build` 的产物(仅供验证与字体子集化)一律不得上线;也不直接修改生效中的 `/home/yusteven/cards-web/dist` 里的任何文件——要改线上内容,就改源码 → 推送 → 等 CI 构建成功 → 按下文用对应提交的工件整目录替换。
+**部署铁律:只部署 CI/CD(GitHub Actions)产出的 `dist` 工件。** 不为部署做本地构建,本地 `npm run build` 的产物(仅供验证与字体子集化)一律不得上线——要改线上内容,就改源码 → 推送 → 等 CI 构建成功 → 按下文部署对应提交的工件。
 
-静态站点根是 `pai-eth0` 上的 `/home/yusteven/cards-web/dist`,由 nginx 直接提供(`root` 指向它,`try_files $uri $uri/index.html`,404 用 `/404.html`;配置在 pai 的 `/etc/nginx/sites-available/cards.yusteven.com`,不入库),没有常驻进程,换完目录即生效。`pai-eth0` 本机经 `~/.ssh/config` 别名连接(走 VPN,密钥 `~/.ssh/id_ed25519_pai`,公钥已授权,**部署全程免密**)。
+https://cards.yusteven.com 由 Cloudflare Worker `yusteven-cards` 提供,只有静态资源、没有 Worker 脚本。它的行为由仓库里的两个文件决定:
 
-构建走 **GitHub Actions**(`.github/workflows/build.yml`):push 到 `main` 且命中代码 `paths`(`src/` `public/` `astro.config.mjs` `package*.json` `tsconfig.json` 或工作流自身),或手动 `workflow_dispatch`,即在 Linux + Node 22 跑 `npm ci && npm run build`,上传 `dist/` 工件 `dist`。`pai-eth0` 是内网/VPN 地址、托管 runner 不可达,故**部署 = 本机下载工件 + 同步**:
+- `cloudflare.config.ts` —— Worker 名、自定义域名、URL 形式(`drop-trailing-slash`:带尾斜杠的地址 307 跳到不带的)、404 用 `/404.html`。
+- `public/_headers` —— 响应头,随构建进入 `dist/`;`/_astro/*` 文件名带内容哈希,故设为永久缓存;其它路径用 Cloudflare 默认的 `max-age=0, must-revalidate`。
+
+构建走 **GitHub Actions**(`.github/workflows/build.yml`):push 到 `main` 且命中代码 `paths`(`src/` `public/` `astro.config.mjs` `package*.json` `tsconfig.json` 或工作流自身),或手动 `workflow_dispatch`,即在 Linux + Node 22 跑 `npm ci && npm run build`,上传 `dist/` 工件 `dist`。**部署 = 本机把工件下载到 `./dist` + `npx cf deploy ./dist`**。
+
+本机要求:Node ≥ 22.19;`gh` 已登录;跑过 `npm ci`(`cf` 用项目内 `devDependencies` 的版本,没装时 `npx` 会误用全局旧版);`npx cf auth whoami` 显示已登录,否则先 `npx cf auth login`。
 
 ```powershell
 # 1. 提交并推送 → 触发 CI 构建
 git add -A && git commit -m "..." && git push origin main
 
-# 2. 按当前提交号找到它的构建,等成功后下载工件 → 打包上传 → 服务器端整目录替换
-#    整块一起执行:任何一步失败即中止,不会动线上(需 PowerShell 7.4+;gh 已登录,ssh 免密)
+# 2. 在仓库根目录,按当前提交号找到它的构建,等成功后下载工件到 ./dist → 部署
+#    整块一起执行:任何一步失败即中止,不会动线上(需 PowerShell 7.4+)
 & {
-  $srv = 'pai-eth0'   # 本机 ~/.ssh/config 里的别名,有的机器上叫 pai
   $ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true
   $sha = git rev-parse HEAD; $id = $null
   foreach ($i in 1..20) {   # 刚推送时构建可能还没出现在列表里,最多等约 1 分钟
     $id = gh run list -w build.yml -c $sha -L1 --json databaseId -q '.[].databaseId'
     if ($id) { break }; Start-Sleep 3
   }
-  if (-not $id) { throw "提交 $sha 没有对应的 CI 构建(只改文档不会触发,也无需部署)" }
+  if (-not $id) { throw "提交 $sha 没有对应的 CI 构建" }
   gh run watch $id --exit-status --interval 5
-  $t = Join-Path $env:TEMP "cw-$sha"; if (Test-Path $t) { Remove-Item $t -Recurse -Force }
-  gh run download $id -n dist -D $t
-  if (-not (Test-Path "$t/index.html")) { throw '工件里没有 index.html' }
-  & "$env:SystemRoot\System32\tar.exe" czf "$env:TEMP\cw.tgz" -C $t .   # 写明系统自带的 tar:PATH 里若先找到 Git 的 GNU tar,会把 C: 当成远程主机
-  scp "$env:TEMP\cw.tgz" "${srv}:/tmp/cw.tgz"
-  ssh $srv 'set -e; D=/home/yusteven/cards-web; rm -rf $D/dist.new; mkdir -p $D/dist.new; tar xzf /tmp/cw.tgz -C $D/dist.new 2>/dev/null; rm -rf $D/dist; mv $D/dist.new $D/dist; rm -f /tmp/cw.tgz'
-  Remove-Item $t, "$env:TEMP\cw.tgz" -Recurse -Force
+  if (Test-Path dist) { Remove-Item dist -Recurse -Force }   # 清掉本地构建,只留工件
+  gh run download $id -n dist -D dist
+  if (-not (Test-Path dist/index.html)) { throw '工件里没有 index.html' }
+  npx cf deploy ./dist
 }
 ```
 
-两套命令都**按提交号取构建**,勿改回「取最近一次」(`-b main -L1`):刚推送时列表里最新的往往还是上一次构建,会把旧版再部署一遍。
-
-⚠️ **从 macOS 本机部署**:上面是 Windows PowerShell 写法。zsh 下找构建、等待与下载照抄后文 pai 那套的写法,临时包走 `/tmp/cw.tgz`,打包用普通写法即可:`COPYFILE_DISABLE=1 tar -czf /tmp/cw.tgz -C dist .`。要点两条:
-- `COPYFILE_DISABLE=1` 防把资源派生打成 `._*`(AppleDouble)成员被服务器 GNU tar 还原进 `dist/` 污染线上;模式标志须写成 `-czf`(带 `-`、放最前),否则系统自带的 **bsdtar** 会因 `--no-xattrs czf` 这类「长选项在前、`czf` 不带 `-`」的老式写法报 `Must specify one of -c…`。
-- **不要再加 `--no-xattrs`(无效)**:新版 macOS 内核会给所有文件自动打 `com.apple.provenance` 扩展属性,`xattr -cr` / `cp -X` / `ditto --noextattr` / `tar --no-xattrs` 一律清不掉(连新建副本都会被立即重新打上),它必然被写进包。服务器 GNU tar 解包时只是刷一串「忽略未知的扩展头关键字」警告——**无害,文件照常正确解出**;直接在解包侧 `2>/dev/null` 吞掉即可(上面 ssh 那行的 `tar xzf … 2>/dev/null` 已加;`set -e` 下真错误仍会因非零退出中止,只吞警告文字)。
-
-另注:macOS `rm` 常被别名为 `trash`,删本机文件用 `find … -delete` 更稳。
-
-**在 pai 本机部署**(人在 pai 上时,不经 scp/ssh;gh 已登录):
+macOS / Linux 下第 2 步的写法:
 
 ```bash
-# 在仓库目录里、推送之后整块执行;括号子 shell + set -e:任何一步失败即中止,不会动线上
+# 括号子 shell + set -e:任何一步失败即中止,不会动线上
 ( set -e
-  D=/home/yusteven/cards-web; T=$(mktemp -d); SHA=$(git rev-parse HEAD); ID=
+  SHA=$(git rev-parse HEAD); ID=
   for i in $(seq 20); do   # 刚推送时构建可能还没出现在列表里,最多等约 1 分钟
     ID=$(gh run list -w build.yml -c "$SHA" -L1 --json databaseId -q '.[].databaseId')
     [ -n "$ID" ] && break; sleep 3
   done
-  [ -n "$ID" ] || { echo "提交 $SHA 没有对应的 CI 构建(只改文档不会触发,也无需部署)"; exit 1; }
+  [ -n "$ID" ] || { echo "提交 $SHA 没有对应的 CI 构建"; exit 1; }
   gh run watch "$ID" --exit-status --interval 5
-  gh run download "$ID" -n dist -D "$T"; test -s "$T/index.html"
-  rm -rf $D/dist.new; cp -a "$T" $D/dist.new; chmod 755 $D/dist.new
-  rm -rf $D/dist; mv $D/dist.new $D/dist; rm -rf "$T"
+  command rm -rf dist   # 清掉本地构建,只留工件;command 绕过 rm 的别名
+  gh run download "$ID" -n dist -D dist; test -s dist/index.html
+  npx cf deploy ./dist
 )
 ```
 
-CI 只构建产工件、不含部署(已明确否决在 CI 里加 deploy job / 写 pai-eth0)。
+- 两套命令都**按提交号取构建**,勿改回「取最近一次」(`-b main -L1`):刚推送时列表里最新的往往还是上一次构建,会把旧版再部署一遍。
+- 只改文档不会触发 CI,也无需部署。只改 `cloudflare.config.ts` 同样不触发,但需要部署:推送后先 `gh workflow run build.yml --ref main` 手动构建,再执行第 2 步。
+- 想先看会部署什么,用 `npx cf deploy ./dist --dry-run`:只检查配置与文件,不碰线上。
+
+CI 只构建产工件、不含部署(已明确否决在 CI 里加 deploy job)。
 
 ## 改东西在哪改
 

@@ -1,0 +1,7 @@
+/*
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+
+# /_astro/ 下的文件名带内容哈希，内容一变地址就变，可永久缓存
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

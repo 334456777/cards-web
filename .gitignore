@@ -1,5 +1,7 @@
 # build output
 dist/
+# Cloudflare CLI output
+.cloudflare/
 # generated types
 .astro/
 

@@ -79,7 +79,15 @@ npm run preview  # 本地预览构建产物(单卡页等需经服务器才能正
 
 ## 部署
 
-全静态,`dist/` 可托管到任意静态平台(GitHub Pages / Netlify / Vercel 等)。
+线上 https://cards.yusteven.com 由 Cloudflare Workers 提供(纯静态资源,无 Worker 脚本)。Worker 配置在 `cloudflare.config.ts`,响应头在 `public/_headers`。
+
+GitHub Actions 构建出 `dist` 工件后,在本机把它下载到 `./dist`,再运行:
+
+```bash
+npx cf deploy ./dist
+```
+
+只部署 CI 产出的工件,不部署本地构建;完整步骤见 `CLAUDE.md` 的部署章节。
 
 ## ⚠️ 维护须知(两个易踩坑)
 
