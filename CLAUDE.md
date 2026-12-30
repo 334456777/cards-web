@@ -28,7 +28,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 https://cards.yusteven.com 由 Cloudflare Worker `yusteven-cards` 提供,只有静态资源、没有 Worker 脚本。它的行为由仓库里的三个文件决定:
 
 - `cloudflare.config.ts` —— Worker 名、自定义域名、URL 形式(`drop-trailing-slash`:带尾斜杠的地址 307 跳到不带的)、404 用 `/404.html`。
-- `public/_headers` —— 响应头,随构建进入 `dist/`;`/_astro/*` 文件名带内容哈希,故设为永久缓存;其它路径用 Cloudflare 默认的 `max-age=0, must-revalidate`。
+- `public/_headers` —— 响应头,随构建进入 `dist/`;`/_astro/*` 设为缓存 1 分钟、1 天内先用旧的并在后台更新。**勿改成 `immutable` 永久缓存**:文件名虽带内容哈希,但响应头规则对 404 同样生效,刚部署完各节点同步的一两分钟里新文件可能短暂 404,会被访客的浏览器永久记住;其它路径用 Cloudflare 默认的 `max-age=0, must-revalidate`。
 - `public/_redirects` —— 地址跳转:`/combinations` → `/suits#combos`。改动或删除已上线的页面地址时在此补一条。
 
 Workers Builds 连接 GitHub 仓库 `334456777/cards-web`。以下设置存在 Cloudflare 上(控制台 → Workers & Pages → `yusteven-cards` → Settings → Builds),不在仓库里:
