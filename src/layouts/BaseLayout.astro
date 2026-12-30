@@ -1,4 +1,5 @@
 ---
+import { ogNameFor } from "../lib/og";
 import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
 // 与 global.css 的 @font-face 引用同一批文件,打包后地址一致,预加载才会命中
@@ -18,7 +19,7 @@ const siteName = "落差扑克牌占卜";
 const fullTitle = title.startsWith(siteName) ? title : `${title} · ${siteName}`;
 const desc = description ?? "落差扑克牌占卜——一套非线性、叠加态的解牌体系：54 张牌由花色面 × 数字面动态合成，逐张解读显义与隐义、正逆叠加。";
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL("/og.png", Astro.site);
+const ogImage = new URL(`/og/${ogNameFor(Astro.url.pathname)}.png`, Astro.site);
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -29,7 +30,7 @@ const ogImage = new URL("/og.png", Astro.site);
   <meta name="description" content={desc}>
   <link rel="canonical" href={canonical}>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <!-- Open Graph / Twitter Card:分享链接时的标题、描述与预览图(全站共用 public/og.png,源稿 scripts/og-image.html) -->
+  <!-- Open Graph / Twitter Card:分享链接时的标题、描述与预览图(每页一张,见 src/lib/og.ts) -->
   <meta property="og:type" content="website">
   <meta property="og:title" content={fullTitle}>
   <meta property="og:description" content={desc}>
@@ -40,7 +41,7 @@ const ogImage = new URL("/og.png", Astro.site);
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="落差扑克牌占卜：五张扇形展开的扑克牌">
+  <meta property="og:image:alt" content={fullTitle}>
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content={fullTitle}>
   <meta name="twitter:description" content={desc}>

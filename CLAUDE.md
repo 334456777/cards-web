@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `npm run dev` —— 开发服务器 http://localhost:4321
 - `npm run build` —— 产物到 `./dist/`。
-- `npm run check` —— 上线前检查(`scripts/check.mjs`):先构建,再查成品页面的①标点(见「文案标点」)②每个字重要显示的字是否都在裁剪后的字体里③每页的分享预览图。**`git push` 时由 `.githooks/pre-push` 自动运行,不通过就中止推送**;有未提交的 `src/` 等改动时也会中止,因为检查结果会与推送内容不符。钩子在 `npm install` 时由 `prepare` 脚本启用(`git config core.hooksPath .githooks`),新克隆的仓库装完依赖即生效;需 Node ≥22.12,PATH 里的版本太旧时自动改用 nvm 默认版本。
+- `npm run check` —— 上线前检查(`scripts/check.mjs`):先构建,再查成品页面的①标点(见「文案标点」)②每个字重要显示的字是否都在裁剪后的字体里③每页是否都有自己的分享预览图。**`git push` 时由 `.githooks/pre-push` 自动运行,不通过就中止推送**;有未提交的 `src/` 等改动时也会中止,因为检查结果会与推送内容不符。钩子在 `npm install` 时由 `prepare` 脚本启用(`git config core.hooksPath .githooks`),新克隆的仓库装完依赖即生效;需 Node ≥22.12,PATH 里的版本太旧时自动改用 nvm 默认版本。
 - `npm run preview` —— 预览构建产物。**单卡页的叠加态开关是打包后的原生 module `<script>`,`file://` 双击不会执行(module 脚本受 CORS 限制)**,必须经 preview 或静态服务器访问。
 - `npm run fonts` —— 字体子集化(`scripts/subset-fonts.mjs`):统计 `dist/` 渲染产物里**每个字重实际显示的字**(`scripts/rendered.mjs`,含四花色 / 组合浏览器点开后才出现的文字),从 `@fontsource` 源各裁各的 woff2 到 `src/assets/fonts/`(六个文件合计约 660KB;ASCII 与常用全角标点每个字重都带)。**流程:先 `npm run build` 出 dist → `npm run fonts` → 再 `npm run build` 让子集进产物;改文案 / 加卡 / 给文字换字族或字重后必须重跑**,漏跑时 `npm run check` 会列出缺少的字。字体须用类名或样式表声明,`rendered.mjs` 不分析行内 `style` 里的字体(遇到会报错)。花色与花饰符号(♥♠♦♣★❦→① 等)不在 Noto SC 简体子集里,由同一脚本调 `scripts/subset-symbols.py` 合成 `symbols.woff2`(字体族 `Site Symbols`,排在 `--font-serif/--font-sans` 首位),否则各平台用系统字体兜底、大小不一,iOS 还可能变彩色 emoji;**作用域样式里写字体一律用 `var(--font-serif)` / `var(--font-sans)`,勿写死字体名**;用了 `global.css` 里 `unicode-range` 之外的新符号要一并补上。需本机 Python 3 + `fonttools` + `brotli`;子集 woff2 已 commit,故 CI 的 `npm run build` 无需 python(Vite 把字体打包成带内容哈希的 `/_astro/*.woff2`,换字体即换地址,不受 CDN 旧缓存影响;**勿移回 `public/`**)。字体声明在 `global.css` 的 6 个 `@font-face`(`font-display:optional`)+ `BaseLayout` 首屏 preload 三个关键字重(`?url` 导入,须与 `@font-face` 指向同一文件)。
 - **`npm run build` 三平台(含 Windows 本机)一致可跑**:`content.config.ts` 的 glob `base` 必须传 file URL(`new URL("./content/xxx/", import.meta.url)`)——这是 Astro 文档钦定的「absolute file URL」形态。**勿改回 `path.join(__dirname, …)` 绝对路径字符串**:Windows 上盘符 `C:` 会被 glob loader 的 `new URL(base, root)` 误判为 scheme、`fileURLToPath` 抛 "must be of scheme file"(Linux 以 `/` 开头侥幸不炸,故仅 Windows 受害)。
@@ -63,7 +63,7 @@ npx cf builds create <Worker id> --branch main        # 不推送,手动重新�
 - **同数字两两组合词条** → `src/lib/cards.ts` 的 `RANK_PAIRS`(A–9 全量,每阶 6 组、任一花色恰 3 组);单卡页只展示含本牌花色的那 3 组。
 - **某花色 / 某数字的通用含义** → `src/content/suits|ranks/*.json`(schema 在 `src/content.config.ts`);**精选组合** → `src/content/combinations/*.json`。
 - **占卜守则 / 起卦法** → `src/pages/divination.astro`(镜像 `tutorial.astro` 骨架);入口在 `BaseLayout.astro` 导航/页脚、`index.astro` 门户卡。
-- **分享预览图** → 源稿 `scripts/og-image.html`,生成命令写在该文件开头,输出 `public/og.png`(1200×630,全站共用);`og:image` 等标签在 `src/layouts/BaseLayout.astro`。
+- **分享预览图** → `src/lib/og.ts`,每页一张 1200×630 PNG,构建时由 `src/pages/og/[name].png.ts` 生成到 `/og/<name>.png`,不进仓库。54 张单卡的图取自 `buildDeck()`,改文案即随之更新;**栏目页的图上文字与构图写在 `PAGES`,改页面标题时要同步,新增页面须补一项**(漏了构建会报错;404 沿用首页的图)。`og:image` 等标签在 `src/layouts/BaseLayout.astro`。
 - **导航 / 页脚 / `#rough` 手绘滤镜** → `src/layouts/BaseLayout.astro`;**主题色与字体 token**(`text-coral`/`bg-paper-deep`/`border-line`…)→ `src/styles/global.css`。
 - **页面外层容器统一用 `max-w-[1280px] mx-auto px-8`**(导航、页脚、`Divider`、各页面包屑 / 标题 / 正文一致,保证左缘对齐)。**新加的页沿用此模板**,勿用其它宽度 / 内边距。教程 / 守则的移动端目录 `.mtoc` 负边距(`-32px`)与该 `px-8` 绑定,改内边距时要同步。
 

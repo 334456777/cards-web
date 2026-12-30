@@ -76,20 +76,21 @@ if (missing.length) {
   fail("字体里缺少这些字,网页上会显示成别的字体。请运行 npm run fonts 并提交 src/assets/fonts/", missing);
 }
 
-// ── 分享预览图:每页都指向存在的 1200×630 PNG ──
+// ── 分享预览图:每页各有一张 1200×630 的 PNG(404 沿用首页的) ──
 console.log("▸ 分享预览图");
-const images = new Map();
-for (const p of pages) {
-  const url = p.document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? "(缺少 og:image)";
-  if (!images.has(url)) images.set(url, p.name);
-}
-const wrong = [...images].flatMap(([url, page]) => {
-  if (!/^https:\/\//.test(url)) return [`${page}:${url}`];
-  const file = join(DIST, new URL(url).pathname);
-  if (!existsSync(file)) return [`${page}:找不到 ${new URL(url).pathname}`];
+const owner = new Map();
+const wrong = pages.flatMap((p) => {
+  const url = p.document.querySelector('meta[property="og:image"]')?.getAttribute("content");
+  if (!url?.startsWith("https://")) return [`${p.name}:缺少 og:image`];
+  const path = new URL(url).pathname, file = join(DIST, path);
+  if (!existsSync(file)) return [`${p.name}:找不到 ${path}`];
+  if (p.name !== "404.html") {
+    if (owner.has(path)) return [`${p.name}:与 ${owner.get(path)} 用了同一张 ${path}`];
+    owner.set(path, p.name);
+  }
   const b = readFileSync(file);
   const size = b.toString("latin1", 1, 4) === "PNG" ? `${b.readUInt32BE(16)}×${b.readUInt32BE(20)}` : "不是 PNG";
-  return size === "1200×630" ? [] : [`${page}:${url} ${size},应为 1200×630`];
+  return size === "1200×630" ? [] : [`${p.name}:${path} ${size},应为 1200×630`];
 });
 if (wrong.length) { failed = true; fail("分享预览图有问题", wrong); }
 
