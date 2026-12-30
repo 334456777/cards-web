@@ -10,7 +10,7 @@ import serif900 from "../assets/fonts/noto-serif-sc-900.woff2?url";
 interface Props {
   title: string;
   description?: string;
-  activeNav?: "教程" | "占卜守则" | "牌库" | "四花色" | "组合浏览器";
+  activeNav?: "教程" | "占卜守则" | "牌库" | "四花色" | "解牌";
 }
 
 const { title, activeNav, description } = Astro.props;
@@ -79,7 +79,7 @@ const ogImage = new URL(`/og/${ogNameFor(Astro.url.pathname)}.png`, Astro.site);
           <a href="/divination" class:list={["px-2.5 py-1.5 transition-colors", activeNav === "占卜守则" ? "text-coral" : "text-ink-soft hover:text-coral"]}>占卜守则</a>
           <a href="/library" class:list={["px-2.5 py-1.5 transition-colors", activeNav === "牌库" ? "text-coral" : "text-ink-soft hover:text-coral"]}>牌库</a>
           <a href="/suits" class:list={["px-2.5 py-1.5 transition-colors", activeNav === "四花色" ? "text-coral" : "text-ink-soft hover:text-coral"]}>四花色</a>
-          <a href="/combinations" class:list={["px-2.5 py-1.5 transition-colors", activeNav === "组合浏览器" ? "text-coral" : "text-ink-soft hover:text-coral"]}>组合浏览器</a>
+          <a href="/reading" class:list={["px-2.5 py-1.5 transition-colors", activeNav === "解牌" ? "text-coral" : "text-ink-soft hover:text-coral"]}>解牌</a>
         </nav>
         <!-- 移动端汉堡按钮 -->
         <button
@@ -101,7 +101,7 @@ const ogImage = new URL(`/og/${ogNameFor(Astro.url.pathname)}.png`, Astro.site);
         <a href="/divination" class:list={["block px-8 py-[13px] border-b border-line transition-colors", activeNav === "占卜守则" ? "text-coral" : "text-ink-soft hover:text-coral hover:bg-paper-deep"]}>占卜守则</a>
         <a href="/library" class:list={["block px-8 py-[13px] border-b border-line transition-colors", activeNav === "牌库" ? "text-coral" : "text-ink-soft hover:text-coral hover:bg-paper-deep"]}>牌库</a>
         <a href="/suits" class:list={["block px-8 py-[13px] border-b border-line transition-colors", activeNav === "四花色" ? "text-coral" : "text-ink-soft hover:text-coral hover:bg-paper-deep"]}>四花色</a>
-        <a href="/combinations" class:list={["block px-8 py-[13px] transition-colors", activeNav === "组合浏览器" ? "text-coral" : "text-ink-soft hover:text-coral hover:bg-paper-deep"]}>组合浏览器</a>
+        <a href="/reading" class:list={["block px-8 py-[13px] transition-colors", activeNav === "解牌" ? "text-coral" : "text-ink-soft hover:text-coral hover:bg-paper-deep"]}>解牌</a>
       </nav>
     </header>
 
@@ -116,7 +116,7 @@ const ogImage = new URL(`/og/${ogNameFor(Astro.url.pathname)}.png`, Astro.site);
           <a href="/divination" class="inline-block py-1">占卜守则</a> ·
           <a href="/library" class="inline-block py-1">牌库索引</a> ·
           <a href="/suits" class="inline-block py-1">四花色</a> ·
-          <a href="/combinations" class="inline-block py-1">组合浏览器</a>
+          <a href="/reading" class="inline-block py-1">解牌</a>
         </span>
       </div>
     </footer>

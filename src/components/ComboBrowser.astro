@@ -1,6 +1,5 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Divider from "../components/Divider.astro";
+/** 组合浏览器:花色配对矩阵 + 精选画廊,放在四花色页;画廊的筛选随当前花色切换(见 suits.astro 的 go()) */
 import { getCollection } from "astro:content";
 import { SUIT_ORDER, SUIT_SYM, SUIT_CLS, SUIT_CN } from "../lib/cards";
 import type { ComboData } from "../lib/cards";
@@ -18,128 +17,113 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
 // 组合数据通过 define:vars 传给客户端 JS（Astro 自动序列化）
 ---
 
-<BaseLayout title="组合浏览器" description="组合浏览器：落差扑克牌的精选两两 / 多牌组合及其在不同语境下的含义。" activeNav="组合浏览器">
-  <nav class="max-w-[1280px] mx-auto px-8 pt-5 font-sans text-[13.5px] text-ink-faint flex gap-[9px] items-center">
-    <a href="/" class="text-ink-faint hover:text-coral">首页</a>
-    <span class="text-line">›</span>
-    <span class="text-suit-red font-medium">组合浏览器</span>
-  </nav>
+<section id="combos" class="scroll-mt-[96px]">
+  <div class="font-sans text-[13px] tracking-[0.22em] uppercase text-gold font-bold mb-3">花色相遇 · 嵌套 / 依存 / 转化</div>
+  <h2 class="font-serif font-black text-[clamp(2.1rem,9.5vw,46px)] leading-[1.08] mb-3">组合浏览器</h2>
+  <p class="text-[19px] text-ink-soft max-w-[32em] leading-[1.7]">花色从不孤立。两色、三色同现，会嵌套、依存、转化出新的状态。体系里组合无穷，这里只收精选——点开配对矩阵任意一格，或在下方画廊里翻阅。</p>
 
-  <div class="max-w-[1280px] mx-auto px-8 pt-[18px] pb-[6px]">
-    <div class="font-sans text-[13px] tracking-[0.22em] uppercase text-gold font-bold mb-3">花色相遇 · 嵌套 / 依存 / 转化</div>
-    <h1 class="font-serif font-black text-[clamp(2.3rem,11vw,56px)] leading-[1.04] mb-3 flex items-baseline gap-4 flex-wrap">
-      组合浏览器
-      <span class="text-[34px] tracking-[2px]" aria-hidden="true"><span class="text-suit-red">♥</span><span class="text-ink">♠</span><span class="text-suit-red">♦</span><span class="text-ink">♣</span></span>
-    </h1>
-    <p class="text-[19px] text-ink-soft max-w-[32em] leading-[1.7]">花色从不孤立。两色、三色同现，会嵌套、依存、转化出新的状态。体系里组合无穷，这里只收精选——点开配对矩阵任意一格，或在下方画廊里翻阅。</p>
+  <h3 class="font-sans text-[13px] font-bold tracking-[0.18em] uppercase text-gold mt-[42px] mb-2 flex items-center gap-[11px]">
+    花色配对矩阵
+    <span class="flex-1 h-px bg-line" />
+  </h3>
+  <p class="font-sans text-sm text-ink-faint mb-[22px] max-w-[44em]">行 × 列 = 两种花色相遇，点开任意一格查看释义；斜线格是同色相叠——两张或多张主花色相同时可能出现的情况。</p>
+
+  <div class="matrixwrap">
+    <div class="font-sans">
+      <div class="mgrid">
+        <!-- 角 -->
+        <div class="mcorner">行+列</div>
+        <!-- 列头 -->
+        {SUITS.map(c => <div class:list={["mhead", CLS[c] === "r" ? "r" : "k"]}>{SYM[c]}</div>)}
+        <!-- 行 -->
+        {SUITS.map(r => (
+          <>
+            <div class:list={["mhead", CLS[r] === "r" ? "r" : "k"]}>{SYM[r]}</div>
+            {SUITS.map(c => {
+              if (r === c) {
+                return <div class="mcell diag" data-pair={pairKey(r, r)} data-a={r} data-b={r} title={CN[r] + " · 同色相叠"}>
+                  <span class:list={["ps", CLS[r]]}>{SYM[r]}</span>
+                </div>;
+              }
+              const k = pairKey(r, c);
+              return <div
+                class="mcell"
+                data-pair={k}
+                data-a={r}
+                data-b={c}
+                title={CN[r] + " + " + CN[c]}
+              >
+                <span class:list={["ps", CLS[r]]}>{SYM[r]}</span>
+                <span class:list={["ps", CLS[c]]}>{SYM[c]}</span>
+              </div>;
+            })}
+          </>
+        ))}
+      </div>
+      <div class="mlegend">
+        <span><span class="sw"></span>异色相遇</span>
+        <span><span class="sw diag-sw"></span>同色相叠</span>
+      </div>
+    </div>
+
+    <!-- 详情面板 -->
+    <div class="detail" id="detail">
+      <div class="empty-state">
+        <div class="empty-keys"><span class="s r">♥</span><span class="plus">+</span><span class="s k">♣</span></div>
+        <div class="eg">❦</div>
+        <div class="et">点开矩阵任意一格</div>
+        <div class="ed">选择一种花色配对，查看它在落差体系中的含义。</div>
+      </div>
+    </div>
   </div>
 
-  <Divider />
+  <h3 class="font-sans text-[13px] font-bold tracking-[0.18em] uppercase text-gold mt-[42px] mb-2 flex items-center gap-[11px]">
+    精选组合 · 画廊
+    <span class="flex-1 h-px bg-line" />
+  </h3>
+  <p class="font-sans text-sm text-ink-faint mb-[22px] max-w-[44em]">收录的组合一览。用花色筛选，只看包含某一花色的组合。</p>
 
-  <main class="max-w-[1280px] mx-auto px-8 pb-[100px]">
-    <h2 class="font-sans text-[13px] font-bold tracking-[0.18em] uppercase text-gold mt-[42px] mb-2 flex items-center gap-[11px]">
-      花色配对矩阵
-      <span class="flex-1 h-px bg-line" />
-    </h2>
-    <p class="font-sans text-sm text-ink-faint mb-[22px] max-w-[44em]">行 × 列 = 两种花色相遇，点开任意一格查看释义；斜线格是同色相叠——两张或多张主花色相同时可能出现的情况。</p>
+  <!-- 画廊花色筛选器 -->
+  <div class="filters" id="filters">
+    <span class="flabel">含花色</span>
+    <button class="chip on" data-f="all">全部</button>
+    <button class="chip" data-f="hearts"><span class="s r">♥</span>红桃</button>
+    <button class="chip" data-f="spades"><span class="s k">♠</span>黑桃</button>
+    <button class="chip" data-f="diamonds"><span class="s r">♦</span>方块</button>
+    <button class="chip" data-f="clubs"><span class="s k">♣</span>梅花</button>
+  </div>
 
-    <div class="matrixwrap">
-      <div class="font-sans">
-        <div class="mgrid">
-          <!-- 角 -->
-          <div class="mcorner">行+列</div>
-          <!-- 列头 -->
-          {SUITS.map(c => <div class:list={["mhead", CLS[c] === "r" ? "r" : "k"]}>{SYM[c]}</div>)}
-          <!-- 行 -->
-          {SUITS.map(r => (
+  <div class="gallery" id="gallery">
+    {combos.map((c) => (
+      <div
+        class:list={["gcard", c.warn && "warn"]}
+        data-suits={c.suits.join(" ")}
+      >
+        <span class:list={["gtag", c.warn && "warn-tag"]}>
+          {c.warn ? "特例" : "精选"}
+        </span>
+        <div class="gkeys">
+          {c.suits.map((s, i) => (
             <>
-              <div class:list={["mhead", CLS[r] === "r" ? "r" : "k"]}>{SYM[r]}</div>
-              {SUITS.map(c => {
-                if (r === c) {
-                  return <div class="mcell diag" data-pair={pairKey(r, r)} data-a={r} data-b={r} title={CN[r] + " · 同色相叠"}>
-                    <span class:list={["ps", CLS[r]]}>{SYM[r]}</span>
-                  </div>;
-                }
-                const k = pairKey(r, c);
-                return <div
-                  class="mcell"
-                  data-pair={k}
-                  data-a={r}
-                  data-b={c}
-                  title={CN[r] + " + " + CN[c]}
-                >
-                  <span class:list={["ps", CLS[r]]}>{SYM[r]}</span>
-                  <span class:list={["ps", CLS[c]]}>{SYM[c]}</span>
-                </div>;
-              })}
+              {i > 0 && <span class="plus">+</span>}
+              <span class:list={["s", CLS[s]]}>{SYM[s]}</span>
             </>
           ))}
+          <span class:list={["name", c.warn && "warn-name"]}>{c.name}</span>
         </div>
-        <div class="mlegend">
-          <span><span class="sw"></span>异色相遇</span>
-          <span><span class="sw diag-sw"></span>同色相叠</span>
+        <div class="gyy">{c.yy}</div>
+        <div class="grow pos">
+          <span class="grl">显义 · 一面</span>
+          <p>{c.pos}</p>
         </div>
-      </div>
-
-      <!-- 详情面板 -->
-      <div class="detail" id="detail">
-        <div class="empty-state">
-          <div class="empty-keys"><span class="s r">♥</span><span class="plus">+</span><span class="s k">♣</span></div>
-          <div class="eg">❦</div>
-          <div class="et">点开矩阵任意一格</div>
-          <div class="ed">选择一种花色配对，查看它在落差体系中的含义。</div>
+        <div class="grow neg">
+          <span class="grl">隐义 · 反面</span>
+          <p>{c.neg}</p>
         </div>
       </div>
-    </div>
-
-    <h2 class="font-sans text-[13px] font-bold tracking-[0.18em] uppercase text-gold mt-[42px] mb-2 flex items-center gap-[11px]">
-      精选组合 · 画廊
-      <span class="flex-1 h-px bg-line" />
-    </h2>
-    <p class="font-sans text-sm text-ink-faint mb-[22px] max-w-[44em]">收录的组合一览。用花色筛选，只看包含某一花色的组合。</p>
-
-    <!-- 画廊花色筛选器 -->
-    <div class="filters" id="filters">
-      <span class="flabel">含花色</span>
-      <button class="chip on" data-f="all">全部</button>
-      <button class="chip" data-f="hearts"><span class="s r">♥</span>红桃</button>
-      <button class="chip" data-f="spades"><span class="s k">♠</span>黑桃</button>
-      <button class="chip" data-f="diamonds"><span class="s r">♦</span>方块</button>
-      <button class="chip" data-f="clubs"><span class="s k">♣</span>梅花</button>
-    </div>
-
-    <div class="gallery" id="gallery">
-      {combos.map((c) => (
-        <div
-          class:list={["gcard", c.warn && "warn"]}
-          data-suits={c.suits.join(" ")}
-        >
-          <span class:list={["gtag", c.warn && "warn-tag"]}>
-            {c.warn ? "特例" : "精选"}
-          </span>
-          <div class="gkeys">
-            {c.suits.map((s, i) => (
-              <>
-                {i > 0 && <span class="plus">+</span>}
-                <span class:list={["s", CLS[s]]}>{SYM[s]}</span>
-              </>
-            ))}
-            <span class:list={["name", c.warn && "warn-name"]}>{c.name}</span>
-          </div>
-          <div class="gyy">{c.yy}</div>
-          <div class="grow pos">
-            <span class="grl">显义 · 一面</span>
-            <p>{c.pos}</p>
-          </div>
-          <div class="grow neg">
-            <span class="grl">隐义 · 反面</span>
-            <p>{c.neg}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  </main>
-</BaseLayout>
+    ))}
+  </div>
+</section>
 
 <script define:vars={{ SUITS, SYM, CLS, CN, combos }}>
   // pairKey 辅助函数（函数无法通过 define:vars 序列化，在此直接定义）

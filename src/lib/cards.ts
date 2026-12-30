@@ -13,7 +13,6 @@ export interface SuitData {
   latin: string; yy: string; group: string;
   keys: string; short: string; pos: string; neg: string;
   tags: string[]; lede: string; posH: string; negH: string;
-  combos: string[][];
 }
 export interface RankData {
   cn: string; latin: string; label: string; group: string;

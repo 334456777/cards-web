@@ -35,7 +35,7 @@ if (build.status !== 0) stop("构建失败", `${build.stdout}\n${build.stderr}`.
 
 const { analyze, DIST, FONT_DIR } = await import("./rendered.mjs");
 const { create } = await import("fontkitten");
-const { pages, usage } = analyze();
+const { pages, usage } = await analyze();
 let failed = false;
 
 // ── 标点:中文语句里用全角标点,引号用「」(内层『』) ──

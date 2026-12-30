@@ -20,7 +20,6 @@ const suits = defineCollection({
     lede: z.string(),
     posH: z.string(),
     negH: z.string(),
-    combos: z.array(z.array(z.string())),
   }),
 });
 

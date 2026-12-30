@@ -18,7 +18,7 @@ const BASE = String.fromCharCode(...Array.from({ length: 94 }, (_, i) => i + 33)
 const FONTS = Object.entries(FACES).flatMap(([pkg, weights]) => weights.map((w) => [pkg, w]));
 
 let usage;
-try { ({ usage } = analyze()); } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
+try { ({ usage } = await analyze()); } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
 
 mkdirSync(OUT, { recursive: true });
 // 取得 Python 解释器的真实路径:Windows 上 python3 可能是 pyenv 的 .bat 转发或应用商店的占位程序,不能直接 execFile

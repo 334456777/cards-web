@@ -2,12 +2,14 @@
 //   texts —— 每页可见文字与会被读到的属性(标题、描述、alt 等)
 //   usage —— 每个字体文件(字族 + 字重)实际要显示的字
 // 字重按 CSS 层叠规则推算;媒体查询、:hover 与脚本切换的状态类都当作可能生效,只会多算、不会漏算。
-// 四花色 / 组合浏览器点开后才写入的文字,靠在 linkedom 里执行页面内联脚本并逐个点击按钮取得。
+// 四花色页点开后才写入的文字,靠在 linkedom 里执行页面内联脚本并逐个点击按钮取得;
+// 解牌页选满三张后的内容,由 src/lib/reading.ts 渲染 sampleHands() 列出的牌面取得(覆盖全部牌、全部分支)。
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseHTML } from "linkedom";
 import * as csstree from "css-tree";
+import { createServer } from "vite";
 
 export const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 export const DIST = join(ROOT, "dist");
@@ -141,7 +143,13 @@ function interact(window, document, onChange) {
   }
 }
 
-export function analyze() {
+/** 用 Vite 载入 src/ 里的 TypeScript 模块(其中的 import.meta.glob 只有 Vite 认识) */
+async function loadSource(path) {
+  const server = await createServer({ root: ROOT, configFile: false, logLevel: "error", appType: "custom", server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } });
+  try { return await server.ssrLoadModule(path); } finally { await server.close(); }
+}
+
+export async function analyze() {
   if (!existsSync(DIST)) throw new Error("未找到 dist/,请先运行 npm run build");
   const pages = files(DIST, ".html").sort().map((f) => {
     const { window, document } = parseHTML(readFileSync(f, "utf8"));
@@ -152,6 +160,8 @@ export function analyze() {
   const css = [...files(join(DIST, "_astro"), ".css").map((f) => readFileSync(f, "utf8")), ...pages.flatMap((p) => [...p.document.querySelectorAll("style")].map((s) => s.textContent))];
   const { rules, contents } = fontRules([...new Set(css)], stateClasses);
   const usage = Object.fromEntries(Object.entries(FACES).flatMap(([f, ws]) => ws.map((w) => [`${f}-${w}`, new Set(contents)])));
+  const { createReader, sampleHands } = await loadSource("/src/lib/reading.ts");
+  const reader = await createReader();
   for (const p of pages) {
     const texts = new Set(), add = (t) => t?.trim() && texts.add(t.trim());
     add(p.document.title);
@@ -160,6 +170,8 @@ export function analyze() {
     const run = () => scan(p.document, rules, usage, add);
     run();
     interact(p.window, p.document, run);
+    const result = p.document.getElementById("rdResult");
+    if (result) { result.innerHTML = sampleHands().map((h) => reader.render(h)).join(""); run(); }
     p.texts = texts;
   }
   return { pages, usage };

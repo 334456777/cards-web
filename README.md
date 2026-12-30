@@ -24,8 +24,8 @@ Astro 按 `src/pages/` 的文件自动生成路由:
 | `/tutorial` | `tutorial.astro` | 教程读本(5 章):书式单栏 + 粘性目录 + 首字下沉 + 古籍批注 |
 | `/divination` | `divination.astro` | 占卜守则 · 起卦法(6 节):落差宇宙观 / 守则即算法 / 起卦流程 / 解牌百分比 / 守则速查 / A→K 发展叙事 |
 | `/library` | `library.astro` | 牌库索引:54 牌网格 + 花色/层级筛选 |
-| `/suits` | `suits.astro` | 四花色:四色可切换 + 阴阳四象限定位 + 13 牌横排 |
-| `/combinations` | `combinations.astro` | 组合浏览器:4×4 花色配对矩阵 + 精选画廊筛选 |
+| `/suits` | `suits.astro` | 四花色:四色可切换 + 阴阳四象限定位 + 13 牌横排;页内 `#combos` 是组合浏览器(`components/ComboBrowser.astro`):4×4 花色配对矩阵 + 精选画廊筛选 |
+| `/reading` | `reading.astro` | 解牌:选抽到的三张牌,按「整体牌面 → 组合搭配 → 主牌与隐藏牌 → 其他可能的牌面 → 花色与数字 → 不同视角」六步把用得到的信息排在一处 |
 | `/cards/<key>` | `cards/[key].astro` | 单卡页引擎:54 张共用一个模板,`getStaticPaths` 预渲染 |
 | `/404` | `404.astro` | 主题化 404 页 |
 
@@ -38,8 +38,9 @@ Astro 按 `src/pages/` 的文件自动生成路由:
 - **`src/content/`** —— [Content Collections](https://docs.astro.build/en/guides/content-collections/),含义按体系本质拆分共享维护:
   - `suits/*.json` —— 四花色的性格(花色面,只与花色有关)
   - `ranks/*.json` —— 十三层落差(数字面,只与点数有关)
-  - `combinations/*.json` —— 精选花色组合(供组合浏览器与单卡页引用)
+  - `combinations/*.json` —— 精选花色组合(供组合浏览器、解牌页与单卡页引用)
 - **`src/lib/cards.ts`** —— 合成引擎。`buildDeck()` 把 `花色面 × 数字面` 相乘成 52 张普通牌,再并入大小王;**每张牌的导语 / 合成 / 正反义例子写在 `OVERRIDES` 里一牌一调**,缺省则由花色 + 数字自动拼出。
+- **`src/lib/reading.ts`** —— 解牌页的分析与渲染。输入三张牌,输出六步内容的 HTML;文字取自 `buildDeck()`,隐藏牌、变牌、阵列按原文举例的规律推出。
 - **单卡页叠加态开关** —— 在 `src/pages/cards/[key].astro` 内以原生 `<script>`(切 `body.reverse` class)+ 作用域 `<style>`(承接标签 / 滑块 / 显义隐义文案的翻面)实现,无前端框架。拨动后同一份特质在显义与隐义之间翻面;不持久化——每次进入单卡页都从默认「正义 · 显义」开始,反义仅在本次访问内有效。
 - **`src/layouts/BaseLayout.astro`** —— 全站外壳:导航(含移动端汉堡菜单)、页脚、`#rough` 手绘滤镜。
 
@@ -48,7 +49,7 @@ Astro 按 `src/pages/` 的文件自动生成路由:
 - **改某张牌的专属文字** → `src/lib/cards.ts` 的 `OVERRIDES`(按 `key` 补 `lede` / `synth` / `sup`)。
 - **改某张牌的「综合特点 / 优势 / 劣势 / 补注」** → 同一 `OVERRIDES` 条目补 `traits` / `merits` / `flaws` / `note`(可选数组 / 字符串),单卡页「优势 / 劣势」双栏区块自动渲染。映射:缺♠→红桃、缺♥→黑桃、缺♣→方块、缺♦→梅花。
 - **改某花色 / 某数字的通用含义** → 对应的 `src/content/suits|ranks/*.json`,该花色 / 数字的全部牌一并生效。
-- **增删精选组合** → `src/content/combinations/` 增删 JSON,组合浏览器与单卡页自动同步。
+- **增删精选组合** → `src/content/combinations/` 增删 JSON,组合浏览器、解牌页与单卡页自动同步。
 - **换牌面图** → 替换 `public/cards_svg/<key>.svg`,路径不变。
 - **改全站导航 / 页脚** → `src/layouts/BaseLayout.astro`。
 
@@ -88,7 +89,7 @@ npm run preview  # 本地预览构建产物(单卡页等需经服务器才能正
 
 ## ⚠️ 维护须知(两个易踩坑)
 
-1. **`<script define:vars={...}>` 是内联脚本,不经 esbuild 转译,只能写纯 JS**(`suits.astro`、`combinations.astro` 用到)。写了 `as HTMLElement`、`foo!` 等 TS 语法会原样输出到浏览器、整段脚本 SyntaxError 失效(表现为"点击没反应")。普通 `<script>`(无 `define:vars`)则会转译,TS 语法没问题。
+1. **`<script define:vars={...}>` 是内联脚本,不经 esbuild 转译,只能写纯 JS**(`suits.astro`、`ComboBrowser.astro` 用到)。写了 `as HTMLElement`、`foo!` 等 TS 语法会原样输出到浏览器、整段脚本 SyntaxError 失效(表现为"点击没反应")。普通 `<script>`(无 `define:vars`)则会转译,TS 语法没问题。
 2. **用 JS `classList.toggle()` 切换的 Tailwind 工具类,会被元素上的基础工具类按 CSS 源码顺序覆盖**(胜出的是编译 CSS 里靠后的那条,不是 class 属性里靠后的)。选中 / 激活态请改用内联 `style` 或作用域 `<style>` 里特异性更高的 `.foo.on` 规则。
 
 ## 素材

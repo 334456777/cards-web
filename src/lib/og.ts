@@ -45,12 +45,12 @@ const PAGES: Record<string, Spec> = {
     cards: fan(["hearts_K", "spades_Q", "diamonds_J", "clubs_9", "hearts_5", "spades_2", "joker_black"], { x: 936, y: 292, w: 160, step: 8, pivot: 1.15 }),
   },
   suits: {
-    kicker: [["花色性格 · 正向 × 阴影"]], title: [[["四花色"]]], titleSize: 116, lead: "红桃、黑桃、方块、梅花在落差体系中的含义，以及各自的正逆两面。",
+    kicker: [["花色性格 · 正向 × 阴影"]], title: [[["四花色"]]], titleSize: 116, lead: "红桃、黑桃、方块、梅花各自的正逆两面，以及它们两两、三三相遇时的组合。",
     cards: fan(["hearts_A", "spades_A", "diamonds_A", "clubs_A"], { x: 930, y: 296, w: 190, step: 12 }),
   },
-  combinations: {
-    kicker: [["花色相遇 · 嵌套 / 依存 / 转化"]], title: [[["组合浏览器"]]], titleSize: 100, lead: "花色从不孤立。两色、三色同现，会嵌套、依存、转化出新的状态。",
-    cards: [{ key: "hearts_Q", x: 862, y: 300, w: 236, rot: -9 }, { key: "clubs_K", x: 1010, y: 338, w: 236, rot: 8 }],
+  reading: {
+    kicker: [["先整体 · 再细部"]], title: [[["解牌"]]], titleSize: 120, lead: "抽到的三张牌，按整体牌面、两两组合、隐藏牌与每张牌的两面，排在一处对照。",
+    cards: [{ key: "hearts_6", x: 800, y: 322, w: 172, rot: -4 }, { key: "hearts_7", x: 930, y: 302, w: 172, rot: 0 }, { key: "diamonds_8", x: 1060, y: 322, w: 172, rot: 4 }],
   },
 };
 
