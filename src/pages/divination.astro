@@ -2,11 +2,11 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Divider from "../components/Divider.astro";
 import SectionBar from "../components/SectionBar.astro";
+import ReadingProgress from "../components/ReadingProgress.astro";
 ---
 
 <BaseLayout title="占卜守则" description="落差扑克牌占卜守则与起卦法：洗牌、起卦、按落差体系解读牌阵的规则与心法。" activeNav="占卜守则">
-  <!-- 阅读进度条 -->
-  <div id="dvprogress" class="fixed top-0 left-0 h-[3px] bg-coral z-50 transition-[width] duration-100" style="width:0"></div>
+  <ReadingProgress />
 
   <!-- 面包屑 -->
   <nav class="max-w-[1280px] mx-auto px-8 pt-[22px] font-sans text-[13.5px] text-ink-faint flex gap-[9px] items-center">
@@ -291,25 +291,6 @@ import SectionBar from "../components/SectionBar.astro";
     </div>
   </div>
 </BaseLayout>
-
-<script>
-  // ClientRouter 下:进入占卜守则页初始化,离开前清理监听,避免泄漏到其它页。
-  let teardown: (() => void) | null = null;
-  function initDivination() {
-    const prog = document.getElementById('dvprogress');
-    if (!prog) return; // 不在占卜守则页
-    function onScroll() {
-      const h = document.documentElement;
-      const max = h.scrollHeight - h.clientHeight;
-      if (prog) prog.style.width = (max > 0 ? (h.scrollTop / max * 100) : 0) + '%';
-    }
-    document.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    teardown = () => document.removeEventListener('scroll', onScroll);
-  }
-  document.addEventListener('astro:page-load', initDivination);
-  document.addEventListener('astro:before-swap', () => { if (teardown) { teardown(); teardown = null; } });
-</script>
 
 <style>
   /* 桌面侧栏目录的当前项(窄屏用 SectionBar) */

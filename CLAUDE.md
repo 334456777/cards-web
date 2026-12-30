@@ -76,7 +76,7 @@ npx cf builds create <Worker id> --branch main        # 不推送,手动重新�
 `BaseLayout.astro` 的 `<head>` 引了 `<ClientRouter />`,换页不刷新。**交互脚本必须在 `astro:page-load` 里(重新)初始化,离开页面前在 `astro:before-swap` 里清理**(否则换页后失效 / 监听泄漏):
 
 - 牌库筛选在 `src/lib/libraryFilter.ts`(`library` 与单卡页都引入):条件写在地址栏查询串,`astro:before-swap` 时就在新文档上筛好(滚动恢复才准),单卡页面包屑「牌库」经 `data-library-back` 带回条件。改地址用 `replaceState` 时**必须传回 `history.state`**,路由靠它记历史序号与滚动。
-- `library`/`tutorial`/`divination` 用 `astro:page-load`;后两者的阅读进度条监听 scroll,须在 `before-swap` 移除。
+- `library`/`tutorial`/`divination` 用 `astro:page-load`;后两者的阅读进度条(`src/components/ReadingProgress.astro`)监听 scroll,须在 `before-swap` 移除。
 - 手机菜单(`BaseLayout.astro`):只切 `#mobileNav` 的 `.open` 与按钮的 `.is-open`,展开 / 收起的过渡全在 CSS。换页会换掉整个导航栏,故 `before-swap` 时让新导航栏先呈展开态,`after-swap` 再收起,收起动画才完整。
 - `suits.astro` 与 `ComboBrowser.astro` 的 `define:vars` 脚本用 `window.__xxxBound` 守卫 + `astro:page-load`。切换花色时 `go()` 会点一下画廊对应的筛选按钮,故 `<ComboBrowser />` 必须排在 `suits.astro` 的脚本之前。
 - 解牌页(`readingPage.ts`):抽到的牌写在地址栏(`/reading?cards=hearts_6,hearts_7,diamonds_8`),`astro:before-swap` 时就在新文档上排好内容(后退时滚动恢复才准);问题与偏向只存 `sessionStorage`,**不要写进地址栏**。`sessionStorage` 里也记着当前这组牌:地址里没有 `cards` 时(从导航回来)接着上次那一组,「清空」后才不再沿用。

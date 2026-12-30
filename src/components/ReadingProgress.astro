@@ -1,0 +1,23 @@
+---
+/** 阅读进度条:贴在屏幕最顶端的细条,宽度随页面滚动比例变化。用在教程与占卜守则,每页至多一个。 */
+---
+<div id="readingProgress" class="fixed top-0 left-0 h-[3px] bg-coral z-50 transition-[width] duration-100" style="width:0"></div>
+
+<script>
+  // ClientRouter 下:每次进入带进度条的页面时初始化,离开前清理监听,避免泄漏到其它页
+  let teardown: (() => void) | null = null;
+  function initProgress() {
+    const prog = document.getElementById('readingProgress');
+    if (!prog) return; // 本页没有进度条
+    function onScroll() {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      if (prog) prog.style.width = (max > 0 ? (h.scrollTop / max * 100) : 0) + '%';
+    }
+    document.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    teardown = () => document.removeEventListener('scroll', onScroll);
+  }
+  document.addEventListener('astro:page-load', initProgress);
+  document.addEventListener('astro:before-swap', () => { if (teardown) { teardown(); teardown = null; } });
+</script>
