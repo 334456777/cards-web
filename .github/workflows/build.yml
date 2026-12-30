@@ -1,8 +1,8 @@
 name: build
 
 # 在 Linux 上构建静态产物 dist/,作为可下载工件上传。
-# 本工作流只构建、不部署:产出的工件可在 Actions 运行页下载(或用 gh run download),
-# 供本地预览 / 由本机部署到 Cloudflare Workers(步骤见 CLAUDE.md)。
+# 本工作流只作构建检查、不部署:产出的工件可在 Actions 运行页下载(或用 gh run download)供本地预览。
+# 线上由 Cloudflare Workers Builds 从 main 构建并部署(见 CLAUDE.md)。
 
 on:
   push:

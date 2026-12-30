@@ -81,13 +81,9 @@ npm run preview  # 本地预览构建产物(单卡页等需经服务器才能正
 
 线上 https://cards.yusteven.com 由 Cloudflare Workers 提供(纯静态资源,无 Worker 脚本)。Worker 配置在 `cloudflare.config.ts`,响应头在 `public/_headers`。
 
-GitHub Actions 构建出 `dist` 工件后,在本机把它下载到 `./dist`,再运行:
+推送到 `main` 后,Cloudflare Workers Builds 会自动运行 `npm run build` 和 `npx cf deploy ./dist` 并上线;其它分支不构建。
 
-```bash
-npx cf deploy ./dist
-```
-
-只部署 CI 产出的工件,不部署本地构建;完整步骤见 `CLAUDE.md` 的部署章节。
+不从本机部署;构建设置、查看日志与手动重新构建见 `CLAUDE.md` 的部署章节。
 
 ## ⚠️ 维护须知(两个易踩坑)
 
