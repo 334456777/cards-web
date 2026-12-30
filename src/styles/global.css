@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* 本地子集化的 Noto SC(scripts/subset-fonts.mjs 按实际用字裁剪,每字重 1MB+ → ~230-300KB;见 CLAUDE.md)。
+/* 本地子集化的 Noto SC(scripts/subset-fonts.mjs 按各字重实际用字裁剪,六个文件合计约 660KB;见 CLAUDE.md)。
    font-display:optional —— 配合 BaseLayout 首屏 preload:加载窗口内到就用、没到就整次用后备且绝不中途切,杜绝字体跳变。
    文件经 Vite 打包,产物名带内容哈希(/_astro/*.woff2):字体一变地址就变,CDN 与浏览器不会继续发旧子集。 */
 @font-face { font-family: "Noto Serif SC"; font-weight: 400; font-style: normal; font-display: optional; src: url("../assets/fonts/noto-serif-sc-400.woff2") format("woff2"); }

@@ -16,8 +16,9 @@ const { title, activeNav, description } = Astro.props;
 const siteName = "落差扑克牌占卜";
 // 标题已以站名开头(首页)时不再追加站名
 const fullTitle = title.startsWith(siteName) ? title : `${title} · ${siteName}`;
-const desc = description ?? "落差扑克牌占卜——一套非线性、叠加态的解牌体系:54 张牌由花色面 × 数字面动态合成,逐张解读显义与隐义、正逆叠加。";
+const desc = description ?? "落差扑克牌占卜——一套非线性、叠加态的解牌体系：54 张牌由花色面 × 数字面动态合成，逐张解读显义与隐义、正逆叠加。";
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL("/og.png", Astro.site);
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -28,19 +29,25 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <meta name="description" content={desc}>
   <link rel="canonical" href={canonical}>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <!-- Open Graph / Twitter Card:分享链接时的标题与描述预览 -->
+  <!-- Open Graph / Twitter Card:分享链接时的标题、描述与预览图(全站共用 public/og.png,源稿 scripts/og-image.html) -->
   <meta property="og:type" content="website">
   <meta property="og:title" content={fullTitle}>
   <meta property="og:description" content={desc}>
   <meta property="og:url" content={canonical}>
   <meta property="og:site_name" content="落差扑克牌占卜">
   <meta property="og:locale" content="zh_CN">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content={ogImage}>
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="落差扑克牌占卜：五张扇形展开的扑克牌">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content={fullTitle}>
   <meta name="twitter:description" content={desc}>
+  <meta name="twitter:image" content={ogImage}>
   <!-- 客户端路由:换页不刷新,卡片转场在其生命周期里完成 -->
   <ClientRouter />
-  <!-- 预加载首屏关键字重(本地子集字体,各 ~230-300KB):正文/UI 黑体 400、正文宋体 400、hero 标题宋体 900 -->
+  <!-- 预加载首屏关键字重(本地子集字体,合计约 430KB):正文/UI 黑体 400、正文宋体 400、hero 标题宋体 900 -->
   <link rel="preload" href={sans400} as="font" type="font/woff2" crossorigin>
   <link rel="preload" href={serif400} as="font" type="font/woff2" crossorigin>
   <link rel="preload" href={serif900} as="font" type="font/woff2" crossorigin>

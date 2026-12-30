@@ -18,7 +18,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
 // 组合数据通过 define:vars 传给客户端 JS（Astro 自动序列化）
 ---
 
-<BaseLayout title="组合浏览器" description="组合浏览器:落差扑克牌的精选两两 / 多牌组合及其在不同语境下的含义。" activeNav="组合浏览器">
+<BaseLayout title="组合浏览器" description="组合浏览器：落差扑克牌的精选两两 / 多牌组合及其在不同语境下的含义。" activeNav="组合浏览器">
   <nav class="max-w-[1280px] mx-auto px-8 pt-5 font-sans text-[13.5px] text-ink-faint flex gap-[9px] items-center">
     <a href="/" class="text-ink-faint hover:text-coral">首页</a>
     <span class="text-line">›</span>
@@ -31,7 +31,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
       组合浏览器
       <span class="text-[34px] tracking-[2px]" aria-hidden="true"><span class="text-suit-red">♥</span><span class="text-ink">♠</span><span class="text-suit-red">♦</span><span class="text-ink">♣</span></span>
     </h1>
-    <p class="text-[19px] text-ink-soft max-w-[32em] leading-[1.7]">花色从不孤立。两色、三色同现,会嵌套、依存、转化出新的状态。体系里组合无穷,这里只收精选——点开配对矩阵任意一格,或在下方画廊里翻阅。</p>
+    <p class="text-[19px] text-ink-soft max-w-[32em] leading-[1.7]">花色从不孤立。两色、三色同现，会嵌套、依存、转化出新的状态。体系里组合无穷，这里只收精选——点开配对矩阵任意一格，或在下方画廊里翻阅。</p>
   </div>
 
   <Divider />
@@ -41,7 +41,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
       花色配对矩阵
       <span class="flex-1 h-px bg-line" />
     </h2>
-    <p class="font-sans text-sm text-ink-faint mb-[22px] max-w-[44em]">行 × 列 = 两种花色相遇,点开任意一格查看释义;斜线格是同色相叠——两张或多张主花色相同时可能出现的情况。</p>
+    <p class="font-sans text-sm text-ink-faint mb-[22px] max-w-[44em]">行 × 列 = 两种花色相遇，点开任意一格查看释义；斜线格是同色相叠——两张或多张主花色相同时可能出现的情况。</p>
 
     <div class="matrixwrap">
       <div class="font-sans">
@@ -87,7 +87,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
           <div class="empty-keys"><span class="s r">♥</span><span class="plus">+</span><span class="s k">♣</span></div>
           <div class="eg">❦</div>
           <div class="et">点开矩阵任意一格</div>
-          <div class="ed">选择一种花色配对,查看它在落差体系中的含义。</div>
+          <div class="ed">选择一种花色配对，查看它在落差体系中的含义。</div>
         </div>
       </div>
     </div>
@@ -96,7 +96,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
       精选组合 · 画廊
       <span class="flex-1 h-px bg-line" />
     </h2>
-    <p class="font-sans text-sm text-ink-faint mb-[22px] max-w-[44em]">收录的组合一览。用花色筛选,只看包含某一花色的组合。</p>
+    <p class="font-sans text-sm text-ink-faint mb-[22px] max-w-[44em]">收录的组合一览。用花色筛选，只看包含某一花色的组合。</p>
 
     <!-- 画廊花色筛选器 -->
     <div class="filters" id="filters">
@@ -189,7 +189,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
         </div>
         <div class="eg">❦</div>
         <div class="et">${CN[a]} + ${CN[b]} · 尚未收录</div>
-        <div class="ed">这一配对在体系中确实存在,但本站只收精选。可先分别读两种花色的性格,按语境自行叠合。</div>
+        <div class="ed">这一配对在体系中确实存在，但本站只收精选。可先分别读两种花色的性格，按语境自行叠合。</div>
       </div>
     `;
   }

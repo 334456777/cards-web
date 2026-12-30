@@ -1,0 +1,2 @@
+# 钩子由 sh 执行,换行必须是 LF,Windows 检出时也不转换
+.githooks/* text eol=lf

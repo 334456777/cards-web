@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- 分享预览图 public/og.png 的源稿(1200×630)。改动后重新生成(Edge / Chrome 均可,在仓库根目录运行):
+     msedge --headless=new --hide-scrollbars --allow-file-access-from-files --window-size=1200,630 --screenshot=<仓库绝对路径>/public/og.png file:///<仓库绝对路径>/scripts/og-image.html
+     字体直接取自 node_modules/@fontsource 的完整版,不受站内字体裁剪影响。 -->
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<style>
+  @font-face { font-family: "Serif"; font-weight: 900; src: url("../node_modules/@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-900-normal.woff2"); }
+  @font-face { font-family: "Serif"; font-weight: 400; src: url("../node_modules/@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-400-normal.woff2"); }
+  @font-face { font-family: "Sans"; font-weight: 700; src: url("../node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-700-normal.woff2"); }
+  @font-face { font-family: "Symbols"; src: url("../src/assets/fonts/symbols.woff2"); unicode-range: U+2660-2667; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; background: #FAF6EF; color: #2B2722; font-family: "Symbols", "Serif"; }
+  .frame { position: absolute; inset: 22px; border: 2px solid #B8893A; border-radius: 18px; opacity: .45; }
+  .text { position: absolute; left: 84px; top: 0; height: 630px; display: flex; flex-direction: column; justify-content: center; }
+  .kicker { font: 700 25px "Symbols", "Sans"; letter-spacing: .24em; color: #B8893A; }
+  .kicker .suits { letter-spacing: 5px; margin-left: 10px; font-size: 28px; color: #2B2722; }
+  h1 { font-weight: 900; font-size: 104px; line-height: 1.16; margin: 24px 0 30px; letter-spacing: .01em; }
+  p { font-size: 34px; line-height: 1.55; color: #5b5246; }
+  .kicker .r, p .r { color: #A3372B; }
+  .fan img { position: absolute; width: 204px; border-radius: 12px; background: #fff; border: 1px solid #e4dac8; box-shadow: 0 16px 34px rgba(43, 39, 34, .22); transform-origin: 50% 150%; left: 796px; top: 150px; }
+</style>
+<div class="frame"></div>
+<div class="text">
+  <div class="kicker">非线性解牌体系<span class="suits"><span class="r">♥</span>♠<span class="r">♦</span>♣</span></div>
+  <h1>落差扑克牌<br>占卜</h1>
+  <p>每张牌，都<span class="r">同时</span>藏着它的反面</p>
+</div>
+<div class="fan">
+  <img src="../public/cards_svg/spades_A.svg" style="transform: rotate(-25deg)">
+  <img src="../public/cards_svg/diamonds_7.svg" style="transform: rotate(-12.5deg)">
+  <img src="../public/cards_svg/joker_red.svg" style="transform: rotate(25deg)">
+  <img src="../public/cards_svg/clubs_10.svg" style="transform: rotate(12.5deg)">
+  <img src="../public/cards_svg/hearts_3.svg" style="transform: rotate(0deg)">
+</div>
+</html>

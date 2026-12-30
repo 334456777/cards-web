@@ -21,11 +21,11 @@ const { prev, next } = getNeighbors(deck, card.key);
 const rankTxt = card.special ? "" : card.rank;
 
 // 叠加态两面的正文:剥掉数据里的引导前缀,前缀改由下方带样式的 <span> 呈现(与 CSS 翻面配合)。
-const supPosBody = card.sup.pos.replace(/^在某个语境里[::]\s*/, "");
-const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
+const supPosBody = card.sup.pos.replace(/^在某个语境里：\s*/, "");
+const supNegBody = card.sup.neg.replace(/^换个语境：\s*/, "");
 ---
 
-<BaseLayout title={`${card.name} ${card.sym}${rankTxt}`} description={`${card.name}(${card.sym}${rankTxt})的牌意:${card.tags.slice(0, 3).join("、")} —— 落差扑克牌体系中花色面 × 数字面的显义与隐义。`}>
+<BaseLayout title={`${card.name} ${card.sym}${rankTxt}`} description={`${card.name}（${card.sym}${rankTxt}）的牌意：${card.tags.slice(0, 3).join("、")} —— 落差扑克牌体系中花色面 × 数字面的显义与隐义。`}>
   <!-- 面包屑 -->
   <nav class="max-w-[1180px] mx-auto px-8 pt-[18px] font-sans text-[13.5px] text-ink-faint flex items-center gap-[9px] flex-wrap">
     <a data-library-back href="/library" class="text-ink-faint hover:text-coral">牌库</a>
@@ -116,7 +116,7 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
     <section class="sp max-w-[1080px] mx-auto mt-[54px] bg-[radial-gradient(140%_100%_at_50%_0%,#F7EFE0_0%,#F4EDE0_60%)] border border-[#d8ccb6] rounded-[18px] px-5 sm:px-10 pt-[38px] pb-[42px] relative overflow-hidden">
       <div class="font-sans text-[12.5px] tracking-[0.2em] uppercase text-[#B8893A] font-bold text-center mb-2">核心交互 · 叠加态</div>
       <p class="font-serif text-2xl text-center text-[#2B2722] mx-auto max-w-[24em] mb-[26px]">
-        同一张牌,优势即劣势。拨动开关,在显义与隐义之间翻转——文字不变,只是语境翻面。
+        同一张牌，优势即劣势。拨动开关，在显义与隐义之间翻转——文字不变，只是语境翻面。
       </p>
 
       <div class="flex items-center justify-center gap-4 sm:gap-5 mb-[30px]">
@@ -135,13 +135,13 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
           <span class="sp-pre font-bold transition-colors duration-400">劣势</span><span class="text-[#2B2722]">{card.sup.same}</span>
         </p>
         <p class="font-sans text-[14.5px] text-[#8b8173] mt-4 tracking-[0.02em]">
-          同样的词,<b class="text-[#5b5246] font-bold">是同一个存在</b>——优势即劣势,随语境翻转。这正是落差体系的精神。
+          同样的词，<b class="text-[#5b5246] font-bold">是同一个存在</b>——优势即劣势，随语境翻转。这正是落差体系的精神。
         </p>
         <p class="sp-ctx sp-ctx-pos mt-[22px] text-[17px] text-[#5b5246] leading-[1.74] max-w-[34em] mx-auto min-h-[3.4em]">
-          <span class="text-[#2B2722] font-medium">在某个语境里:</span>{supPosBody}
+          <span class="text-[#2B2722] font-medium">在某个语境里：</span>{supPosBody}
         </p>
         <p class="sp-ctx sp-ctx-neg mt-[22px] text-[17px] text-[#5b5246] leading-[1.74] max-w-[34em] mx-auto min-h-[3.4em]">
-          <span class="text-[#2B2722] font-medium">换个语境:</span>{supNegBody}
+          <span class="text-[#2B2722] font-medium">换个语境：</span>{supNegBody}
         </p>
       </div>
     </section>
@@ -172,7 +172,7 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
               优势 / 劣势 · 同一份特质的两面
               <span class="flex-1 h-px bg-line" />
             </h2>
-            <p class="font-sans text-[13.5px] text-ink-faint mb-[18px] leading-[1.7]">同一份特质,既是优势也是劣势——随语境翻转。拨动上方的「正义 / 反义」开关,这两栏会随之一明一暗。</p>
+            <p class="font-sans text-[13.5px] text-ink-faint mb-[18px] leading-[1.7]">同一份特质，既是优势也是劣势——随语境翻转。拨动上方的「正义 / 反义」开关，这两栏会随之一明一暗。</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div class="mf-pos bg-paper-deep border border-line rounded-xl p-[24px_26px] relative">
                 <div class="absolute inset-[6px] rounded-lg pointer-events-none border border-gold opacity-16 [filter:url(#rough)]"></div>
@@ -233,7 +233,7 @@ const supNegBody = card.sup.neg.replace(/^换个语境[::]\s*/, "");
               <span class:list={["text-2xl leading-none", card.cls === "r" ? "text-suit-red" : "text-ink"]}>★</span>
               <span class="font-sans font-bold text-[14.5px] text-ink">不入组合 · 独立成牌</span>
             </div>
-            <p class="text-[16px] text-ink-soft leading-[1.7]">大小王不与花色组合同列;它本身即一组「混沌 / 有序」的叠加,按语境单独解读。</p>
+            <p class="text-[16px] text-ink-soft leading-[1.7]">大小王不与花色组合同列；它本身即一组「混沌 / 有序」的叠加，按语境单独解读。</p>
           </div>
         )}
       </div>

@@ -1,0 +1,26 @@
+#!/bin/sh
+# git push 前自动运行 scripts/check.mjs,不通过则中止推送。
+# npm install 时由 package.json 的 prepare 脚本启用(git config core.hooksPath .githooks)。
+# 紧急情况可用 git push --no-verify 跳过。
+
+refs=$(cat)
+
+node_ok() {
+  node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 12) ? 0 : 1)' 2>/dev/null
+}
+
+# PATH 里的 Node 缺失或太旧时(如经 ssh 执行、未加载 nvm),改用 nvm 的默认版本
+if ! node_ok; then
+  NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+  if [ -s "$NVM_DIR/nvm.sh" ]; then
+    . "$NVM_DIR/nvm.sh" --no-use
+    nvm use --silent default >/dev/null 2>&1
+  fi
+fi
+if ! node_ok; then
+  echo "✗ 推送前检查需要 Node 22.12 或更高版本,当前是 $(node -v 2>/dev/null || echo 未安装)。" >&2
+  exit 1
+fi
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+printf '%s\n' "$refs" | node scripts/check.mjs --pre-push

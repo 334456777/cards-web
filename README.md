@@ -72,6 +72,7 @@ Astro 按 `src/pages/` 的文件自动生成路由:
 npm install
 npm run dev      # 本地开发服务器 http://localhost:4321
 npm run build    # 产物输出到 ./dist/
+npm run check    # 上线前检查:构建 + 标点 + 字体用字 + 分享预览图;git push 时自动运行
 npm run preview  # 本地预览构建产物(单卡页等需经服务器才能正确水合)
 ```
 
@@ -81,7 +82,7 @@ npm run preview  # 本地预览构建产物(单卡页等需经服务器才能正
 
 线上 https://cards.yusteven.com 由 Cloudflare Workers 提供(纯静态资源,无 Worker 脚本)。Worker 配置在 `cloudflare.config.ts`,响应头在 `public/_headers`。
 
-推送到 `main` 后,Cloudflare Workers Builds 会自动运行 `npm run build` 和 `npx cf deploy ./dist` 并上线;其它分支不构建。
+`git push` 前会自动运行 `npm run check`,不通过则中止推送(钩子在 `npm install` 时启用)。推送到 `main` 后,Cloudflare Workers Builds 会自动运行 `npm run build` 和 `npx cf deploy ./dist` 并上线;其它分支不构建。
 
 不从本机部署;构建设置、查看日志与手动重新构建见 `CLAUDE.md` 的部署章节。
 

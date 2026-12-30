@@ -9,8 +9,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "check": "node scripts/check.mjs",
     "fonts": "node scripts/subset-fonts.mjs",
-    "astro": "astro"
+    "astro": "astro",
+    "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
@@ -22,6 +24,9 @@
   },
   "devDependencies": {
     "@fontsource/noto-sans-symbols-2": "^5.3.1",
-    "cf": "^1.4.0"
+    "cf": "^1.4.0",
+    "css-tree": "^3.2.1",
+    "fontkitten": "^1.0.3",
+    "linkedom": "^0.18.15"
   }
 }
