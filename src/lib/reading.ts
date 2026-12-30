@@ -248,7 +248,7 @@ export const STEPS = [
   { id: "s6", short: "语境", title: "不同视角", sub: "回到你的问题，此刻偏向哪一面", brief: "同一张牌的两面同时成立，由问题的语境决定偏向。" },
 ] as const;
 
-const section = (n: number, body: string) => `<section id="${STEPS[n].id}" class="rd-sec">
+const section = (n: number, body: string) => `<section id="${STEPS[n].id}" data-sec="${STEPS[n].id}" class="rd-sec">
   <div class="flex items-start gap-[18px] mb-[22px]">
     <span class="font-serif font-black text-[50px] leading-[0.9] text-gold opacity-55 shrink-0 tracking-[-0.02em]">0${n + 1}</span>
     <div>
@@ -354,7 +354,8 @@ export async function createReader(): Promise<Reader> {
         row("正与反", "它说「有」，也要问一遍「没有」。♣5 可以是有专长，也可以是专长欠缺；红桃不一定正面，黑桃不一定负面。"),
         row("换精度", "60–70% 先抓住主轴，80–90% 开始细化、分出层次，92% 以上每多几个百分比都要重新拆解。解到哪里，由问题决定。"),
       ])}
-      ${aside("没有标准答案", "同一组牌，不同的人会解出不同的内容，对应不同的百分比，并不代表谁错了。这一页只把线索放在一起，<em>怎么解由你决定</em>。")}`;
+      ${aside("没有标准答案", "同一组牌，不同的人会解出不同的内容，对应不同的百分比，并不代表谁错了。这一页只把线索放在一起，<em>怎么解由你决定</em>。")}
+      <button type="button" class="rd-again" data-clear>清空，换一组</button>`;
   }
 
   return {
@@ -366,9 +367,9 @@ export async function createReader(): Promise<Reader> {
       const eights = ns.filter((c) => c.rank === "8");
       const jokerRow = jokers.length ? [row(jokers.length === 2 ? "大小王" : jokers[0].name, "不入四色与十三层，含义最灵活，甚至不按常理出牌。既是创始的起点，也是归零的回归。")] : [];
       return `<div class="rd-layout">
-        <nav class="rd-nav" aria-label="解牌步骤">
+        <nav class="rd-nav secbar" aria-label="解牌步骤">
           <div class="rd-hand" aria-hidden="true">${cards.map((c) => `<img src="/cards_svg/${c.key}.svg" alt="" />`).join("")}</div>
-          <ol>${STEPS.map((s) => `<li><a href="#${s.id}" data-s="${s.id}"><span class="long">${s.title}</span><span class="short">${s.short}</span></a></li>`).join("")}</ol>
+          <ol>${STEPS.map((s) => `<li><a href="#${s.id}" data-sec="${s.id}"><span class="long">${s.title}</span><span class="short">${s.short}</span></a></li>`).join("")}</ol>
         </nav>
         <div class="min-w-0">
           ${section(0, `<div class="rd-overall">${rows([

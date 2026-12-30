@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Divider from "../../components/Divider.astro";
+import SectionBar from "../../components/SectionBar.astro";
 import { buildDeck, getNeighbors, SUIT_ORDER, RANK_ORDER, SUIT_CLS, SUIT_SYM } from "../../lib/cards";
 
 const deck = await buildDeck();
@@ -21,6 +22,14 @@ const { prev, next } = getNeighbors(deck, card.key);
 const rankTxt = card.special ? "" : card.rank;
 
 // 叠加态两面的正文:剥掉数据里的引导前缀,前缀改由下方带样式的 <span> 呈现(与 CSS 翻面配合)。
+const hasDetail = card.traits.length > 0 || card.merits.length > 0 || card.flaws.length > 0 || !!card.note;
+const sections = [
+  { sec: "meaning", label: "含义", title: "花色面 × 数字面" },
+  { sec: "both", label: "叠加", title: "叠加态" },
+  ...(hasDetail ? [{ sec: "detail", label: "特点", title: "补注、特点与优劣势" }] : []),
+  { sec: "pairs", label: "组合", title: "精选组合与两两组合" },
+];
+
 const supPosBody = card.sup.pos.replace(/^在某个语境里：\s*/, "");
 const supNegBody = card.sup.neg.replace(/^换个语境：\s*/, "");
 ---
@@ -71,8 +80,10 @@ const supNegBody = card.sup.neg.replace(/^换个语境：\s*/, "");
 
     <Divider />
 
+    <SectionBar items={sections} />
+
     <!-- MEANING PANELS -->
-    <div class="max-w-[1080px] mx-auto relative">
+    <div id="meaning" data-sec="meaning" class="max-w-[1080px] mx-auto relative scroll-mt-(--sec-top)">
       <h2 class="font-sans text-[13px] font-bold tracking-[0.18em] uppercase text-gold mb-4 flex items-center gap-[11px]">
         含义 · 花色面 × 数字面
         <span class="flex-1 h-px bg-line" />
@@ -113,7 +124,7 @@ const supNegBody = card.sup.neg.replace(/^换个语境：\s*/, "");
     </div>
 
     <!-- SUPERPOSITION · 叠加态开关(原生:JS 只切 body.reverse,标签 / 滑块 / 文案的翻面全由 CSS 承接) -->
-    <section class="sp max-w-[1080px] mx-auto mt-[54px] bg-[radial-gradient(140%_100%_at_50%_0%,#F7EFE0_0%,#F4EDE0_60%)] border border-[#d8ccb6] rounded-[18px] px-5 sm:px-10 pt-[38px] pb-[42px] relative overflow-hidden">
+    <section id="both" data-sec="both" class="sp scroll-mt-(--sec-top) max-w-[1080px] mx-auto mt-[54px] bg-[radial-gradient(140%_100%_at_50%_0%,#F7EFE0_0%,#F4EDE0_60%)] border border-[#d8ccb6] rounded-[18px] px-5 sm:px-10 pt-[38px] pb-[42px] relative overflow-hidden">
       <div class="font-sans text-[12.5px] tracking-[0.2em] uppercase text-[#B8893A] font-bold text-center mb-2">核心交互 · 叠加态</div>
       <p class="font-serif text-2xl text-center text-[#2B2722] mx-auto max-w-[24em] mb-[26px]">
         同一张牌，优势即劣势。拨动开关，在显义与隐义之间翻转——文字不变，只是语境翻面。
@@ -146,8 +157,8 @@ const supNegBody = card.sup.neg.replace(/^换个语境：\s*/, "");
       </div>
     </section>
 
-    {(card.traits.length > 0 || card.merits.length > 0 || card.flaws.length > 0 || !!card.note) && (
-      <div class="max-w-[1080px] mx-auto mt-[44px]">
+    {hasDetail && (
+      <div id="detail" data-sec="detail" class="max-w-[1080px] mx-auto mt-[44px] scroll-mt-(--sec-top)">
         {card.note && (
           <aside class="aside"><div class="pin">落差体系 · 补注</div><div class="body" set:html={card.note} /></aside>
         )}
@@ -207,7 +218,7 @@ const supNegBody = card.sup.neg.replace(/^换个语境：\s*/, "");
     <Divider />
 
     <!-- COMBOS + NAV -->
-    <div class="max-w-[1080px] mx-auto">
+    <div id="pairs" data-sec="pairs" class="max-w-[1080px] mx-auto scroll-mt-(--sec-top)">
       <h2 class="font-sans text-[13px] font-bold tracking-[0.18em] uppercase text-gold mb-4 flex items-center gap-[11px]">
         {card.combos.length ? `精选组合 · ${card.name}出现过` : `关于${card.name}`}
         <span class="flex-1 h-px bg-line" />

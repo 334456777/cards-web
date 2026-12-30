@@ -1,0 +1,19 @@
+---
+/**
+ * 页内步骤条:窄屏(<1024px)吸在导航栏下的一行目录。样式在 global.css 的 .secbar(解牌页的目录也用它),高亮在 lib/sectionNav.ts。
+ * sec 与小节的 data-sec 对应;label 限两三个字,保证 320px 宽也排得下一行;放在 px-8 的容器里,负边距把它撑到屏幕两边。
+ */
+interface Props {
+  items: { sec: string; label: string; title: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+<nav class="secbar lg:hidden" aria-label="本页目录">
+  <ol>
+    {items.map((i) => <li><a href={i.href ?? `#${i.sec}`} data-sec={i.sec} title={i.title}>{i.label}</a></li>)}
+  </ol>
+</nav>
+
+<script>
+  import "../lib/sectionNav";
+</script>

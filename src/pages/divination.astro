@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Divider from "../components/Divider.astro";
+import SectionBar from "../components/SectionBar.astro";
 ---
 
 <BaseLayout title="占卜守则" description="落差扑克牌占卜守则与起卦法：洗牌、起卦、按落差体系解读牌阵的规则与心法。" activeNav="占卜守则">
@@ -29,13 +30,13 @@ import Divider from "../components/Divider.astro";
     <aside class="hidden lg:block sticky top-[92px] font-sans">
       <div class="text-[11.5px] tracking-[0.18em] uppercase text-ink-faint font-bold mb-[14px] pb-3 border-b border-line">目录</div>
       <ol class="toc-list list-none m-0 p-0" style="counter-reset:toc">
-        <li><a href="#d1" data-d="d1" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">落差宇宙观</a></li>
-        <li><a href="#d2" data-d="d2" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">守则即算法</a></li>
-        <li><a href="#d3" data-d="d3" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">起卦流程</a></li>
-        <li><a href="#d4" data-d="d4" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">解牌的百分比</a></li>
-        <li><a href="#d5" data-d="d5" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">守则速查</a></li>
-        <li><a href="#d6" data-d="d6" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">从混沌到圆满</a></li>
-        <li><a href="#d7" data-d="d7" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">进阶 · 800 场域</a></li>
+        <li><a href="#d1" data-sec="d1" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">落差宇宙观</a></li>
+        <li><a href="#d2" data-sec="d2" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">守则即算法</a></li>
+        <li><a href="#d3" data-sec="d3" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">起卦流程</a></li>
+        <li><a href="#d4" data-sec="d4" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">解牌的百分比</a></li>
+        <li><a href="#d5" data-sec="d5" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">守则速查</a></li>
+        <li><a href="#d6" data-sec="d6" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">从混沌到圆满</a></li>
+        <li><a href="#d7" data-sec="d7" class="flex gap-[11px] items-baseline py-2 text-[14.5px] text-ink-soft border-l-2 border-transparent pl-[14px] ml-[-2px] transition-all leading-[1.45] hover:text-ink">进阶 · 800 场域</a></li>
       </ol>
       <div class="mt-[22px] pt-[18px] border-t border-line text-[13.5px]">
         想先读懂牌意？<br><a href="/tutorial" class="text-gold hover:text-coral">回到入门教程 →</a>
@@ -45,20 +46,18 @@ import Divider from "../components/Divider.astro";
     <!-- 正文 -->
     <div class="max-w-[1000px]">
       <!-- 移动端目录 -->
-      <div class="mtoc">
-        <div class="mtoc-inner">
-          <a href="#d1" data-d="d1">落差宇宙观</a>
-          <a href="#d2" data-d="d2">守则即算法</a>
-          <a href="#d3" data-d="d3">起卦流程</a>
-          <a href="#d4" data-d="d4">解牌的百分比</a>
-          <a href="#d5" data-d="d5">守则速查</a>
-          <a href="#d6" data-d="d6">从混沌到圆满</a>
-          <a href="#d7" data-d="d7">800 场域</a>
-        </div>
-      </div>
+      <SectionBar items={[
+        { sec: "d1", label: "宇宙", title: "落差宇宙观" },
+        { sec: "d2", label: "算法", title: "守则即算法" },
+        { sec: "d3", label: "流程", title: "起卦流程" },
+        { sec: "d4", label: "深度", title: "解牌的百分比" },
+        { sec: "d5", label: "速查", title: "守则速查" },
+        { sec: "d6", label: "发展", title: "从混沌到圆满" },
+        { sec: "d7", label: "进阶", title: "进阶 · 800 场域" },
+      ]} />
 
       <!-- 01 落差宇宙观 -->
-      <section class="mb-16 scroll-mt-[96px]" id="d1">
+      <section class="mb-16 scroll-mt-(--sec-top)" id="d1" data-sec="d1">
         <div class="flex items-start gap-[18px] mb-[26px]">
           <span class="font-serif font-black text-[50px] leading-[0.9] text-gold opacity-55 shrink-0 tracking-[-0.02em]">01</span>
           <div>
@@ -93,7 +92,7 @@ import Divider from "../components/Divider.astro";
       <Divider label="♠ ♥ ♦ ♣" />
 
       <!-- 02 守则即算法 -->
-      <section class="mb-16 scroll-mt-[96px]" id="d2">
+      <section class="mb-16 scroll-mt-(--sec-top)" id="d2" data-sec="d2">
         <div class="flex items-start gap-[18px] mb-[26px]">
           <span class="font-serif font-black text-[50px] leading-[0.9] text-gold opacity-55 shrink-0 tracking-[-0.02em]">02</span>
           <div>
@@ -129,7 +128,7 @@ import Divider from "../components/Divider.astro";
       <Divider label="♠ ♥ ♦ ♣" />
 
       <!-- 03 起卦流程 -->
-      <section class="mb-16 scroll-mt-[96px]" id="d3">
+      <section class="mb-16 scroll-mt-(--sec-top)" id="d3" data-sec="d3">
         <div class="flex items-start gap-[18px] mb-[26px]">
           <span class="font-serif font-black text-[50px] leading-[0.9] text-gold opacity-55 shrink-0 tracking-[-0.02em]">03</span>
           <div>
@@ -157,7 +156,7 @@ import Divider from "../components/Divider.astro";
       <Divider label="60 → 99.9" />
 
       <!-- 04 解牌的百分比 -->
-      <section class="mb-16 scroll-mt-[96px]" id="d4">
+      <section class="mb-16 scroll-mt-(--sec-top)" id="d4" data-sec="d4">
         <div class="flex items-start gap-[18px] mb-[26px]">
           <span class="font-serif font-black text-[50px] leading-[0.9] text-gold opacity-55 shrink-0 tracking-[-0.02em]">04</span>
           <div>
@@ -181,7 +180,7 @@ import Divider from "../components/Divider.astro";
       <Divider label="♠ ♥ ♦ ♣" />
 
       <!-- 05 守则速查 -->
-      <section class="mb-16 scroll-mt-[96px]" id="d5">
+      <section class="mb-16 scroll-mt-(--sec-top)" id="d5" data-sec="d5">
         <div class="flex items-start gap-[18px] mb-[26px]">
           <span class="font-serif font-black text-[50px] leading-[0.9] text-gold opacity-55 shrink-0 tracking-[-0.02em]">05</span>
           <div>
@@ -219,7 +218,7 @@ import Divider from "../components/Divider.astro";
       <Divider label="★ A 7 K" />
 
       <!-- 06 从混沌到圆满 -->
-      <section class="scroll-mt-[96px]" id="d6">
+      <section class="scroll-mt-(--sec-top)" id="d6" data-sec="d6">
         <div class="flex items-start gap-[18px] mb-[26px]">
           <span class="font-serif font-black text-[50px] leading-[0.9] text-gold opacity-55 shrink-0 tracking-[-0.02em]">06</span>
           <div>
@@ -257,7 +256,7 @@ import Divider from "../components/Divider.astro";
       <Divider label="600 → 800" />
 
       <!-- 07 进阶 · 800 场域逆负占卜 -->
-      <section class="scroll-mt-[96px]" id="d7">
+      <section class="scroll-mt-(--sec-top)" id="d7" data-sec="d7">
         <div class="flex items-start gap-[18px] mb-[26px]">
           <span class="font-serif font-black text-[50px] leading-[0.9] text-gold opacity-55 shrink-0 tracking-[-0.02em]">07</span>
           <div>
@@ -295,7 +294,6 @@ import Divider from "../components/Divider.astro";
 
 <script>
   // ClientRouter 下:进入占卜守则页初始化,离开前清理监听,避免泄漏到其它页。
-  // 用独立 id(dvprogress / d1..d7 / data-d)与教程页区隔,互不串扰。
   let teardown: (() => void) | null = null;
   function initDivination() {
     const prog = document.getElementById('dvprogress');
@@ -307,36 +305,14 @@ import Divider from "../components/Divider.astro";
     }
     document.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
-    const links = document.querySelectorAll('[data-d]');
-    const secs = ['d1','d2','d3','d4','d5','d6','d7'].map(id => document.getElementById(id));
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          links.forEach(a => {
-            const match = a.getAttribute('data-d') === e.target.id;
-            a.classList.toggle('on', match);
-            if (match) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
-          });
-        }
-      });
-    }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
-    secs.forEach(s => { if (s) io.observe(s); });
-    // 目录条吸顶时,锚点跳转要把它的高度(随宽度折成 1~4 行)也让出来,否则章节标题会被盖住
-    const mtoc = document.querySelector<HTMLElement>('.mtoc');
-    const ro = new ResizeObserver(() => {
-      const h = mtoc && getComputedStyle(mtoc).position === 'sticky' ? mtoc.offsetHeight : 0;
-      secs.forEach(s => { if (s) s.style.scrollMarginTop = (h ? 67 + h + 16 : 96) + 'px'; });
-    });
-    if (mtoc) ro.observe(mtoc);
-    teardown = () => { ro.disconnect(); document.removeEventListener('scroll', onScroll); io.disconnect(); };
+    teardown = () => document.removeEventListener('scroll', onScroll);
   }
   document.addEventListener('astro:page-load', initDivination);
   document.addEventListener('astro:before-swap', () => { if (teardown) { teardown(); teardown = null; } });
 </script>
 
 <style>
-  /* 桌面侧栏目录 active 状态。作用域收窄到 .toc-list:data-d 为桌面/移动端目录共用,
-     此处只染桌面侧栏,移动端 .mtoc 的激活态(珊瑚底白字)另在下方定义,互不干扰。 */
+  /* 桌面侧栏目录的当前项(窄屏用 SectionBar) */
   .toc-list a.on {
     color: #A3372B;
     border-left-color: #D97757;
@@ -355,54 +331,6 @@ import Divider from "../components/Divider.astro";
     letter-spacing: 0.04em;
   }
   .toc-list li a.on::before { color: #D97757; }
-
-  /* 移动端目录 .mtoc */
-  .mtoc { display: none; }
-  /* 与侧栏目录的 lg 断点(1024px)衔接,任何宽度都恰有一个目录 */
-  @media (max-width: 1023.98px) {
-    .mtoc {
-      display: block;
-      position: sticky;
-      top: 67px;
-      z-index: 30;
-      background: rgba(250, 246, 239, 0.94);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid #d8ccb6;
-      margin: 0 -32px 24px;
-      padding: 11px 0;
-    }
-    .mtoc-inner {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 0 32px;
-      font-family: var(--font-sans);
-    }
-    .mtoc a {
-      flex: none;
-      display: flex;
-      align-items: center;
-      min-height: 40px;
-      font-size: 13px;
-      color: #5b5246;
-      border: 1px solid #d8ccb6;
-      border-radius: 30px;
-      padding: 5px 15px;
-      white-space: nowrap;
-      background: #F4EDE0;
-      text-decoration: none;
-    }
-    .mtoc a.on {
-      background: #D97757;
-      border-color: #D97757;
-      color: #fff;
-    }
-  }
-  /* 横屏手机等矮视口:目录条不吸顶,免得占掉半屏 */
-  @media (max-height: 600px) {
-    .mtoc { position: static; }
-  }
 
   /* aside 旁注 */
   .aside {

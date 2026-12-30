@@ -17,7 +17,7 @@ function pairKey(a: string, b: string) { return [a, b].sort().join("|"); }
 // 组合数据通过 define:vars 传给客户端 JS（Astro 自动序列化）
 ---
 
-<section id="combos" class="scroll-mt-[96px]">
+<section id="combos" data-sec="combos" class="scroll-mt-(--sec-top)">
   <div class="font-sans text-[13px] tracking-[0.22em] uppercase text-gold font-bold mb-3">花色相遇 · 嵌套 / 依存 / 转化</div>
   <h2 class="font-serif font-black text-[clamp(2.1rem,9.5vw,46px)] leading-[1.08] mb-3">组合浏览器</h2>
   <p class="text-[19px] text-ink-soft max-w-[32em] leading-[1.7]">花色从不孤立。两色、三色同现，会嵌套、依存、转化出新的状态。体系里组合无穷，这里只收精选——点开配对矩阵任意一格，或在下方画廊里翻阅。</p>

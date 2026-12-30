@@ -96,12 +96,14 @@ const ogImage = new URL(`/og/${ogNameFor(Astro.url.pathname)}.png`, Astro.site);
         </button>
       </div>
       <!-- 移动端下拉菜单 -->
-      <nav id="mobileNav" class="mobile-nav sm:hidden hidden absolute top-full inset-x-0 z-50 border-t border-line bg-paper font-medium text-[15.5px] shadow-[0_16px_30px_-12px_rgba(43,39,34,0.45)]">
-        <a href="/tutorial" class:list={["block px-8 py-[13px] border-b border-line transition-colors", activeNav === "教程" ? "text-coral" : "text-ink-soft hover:text-coral hover:bg-paper-deep"]}>教程</a>
-        <a href="/divination" class:list={["block px-8 py-[13px] border-b border-line transition-colors", activeNav === "占卜守则" ? "text-coral" : "text-ink-soft hover:text-coral hover:bg-paper-deep"]}>占卜守则</a>
-        <a href="/library" class:list={["block px-8 py-[13px] border-b border-line transition-colors", activeNav === "牌库" ? "text-coral" : "text-ink-soft hover:text-coral hover:bg-paper-deep"]}>牌库</a>
-        <a href="/suits" class:list={["block px-8 py-[13px] border-b border-line transition-colors", activeNav === "四花色" ? "text-coral" : "text-ink-soft hover:text-coral hover:bg-paper-deep"]}>四花色</a>
-        <a href="/reading" class:list={["block px-8 py-[13px] transition-colors", activeNav === "解牌" ? "text-coral" : "text-ink-soft hover:text-coral hover:bg-paper-deep"]}>解牌</a>
+      <nav id="mobileNav" class="mobile-nav grid sm:hidden absolute top-full inset-x-0 z-50 border-t border-line bg-paper font-medium text-[15.5px] shadow-[0_16px_30px_-12px_rgba(43,39,34,0.45)]">
+        <div>
+          <a href="/tutorial" class:list={["block px-8 py-[13px] border-b border-line", activeNav === "教程" ? "text-coral" : "text-ink-soft hover:text-coral"]}>教程</a>
+          <a href="/divination" class:list={["block px-8 py-[13px] border-b border-line", activeNav === "占卜守则" ? "text-coral" : "text-ink-soft hover:text-coral"]}>占卜守则</a>
+          <a href="/library" class:list={["block px-8 py-[13px] border-b border-line", activeNav === "牌库" ? "text-coral" : "text-ink-soft hover:text-coral"]}>牌库</a>
+          <a href="/suits" class:list={["block px-8 py-[13px] border-b border-line", activeNav === "四花色" ? "text-coral" : "text-ink-soft hover:text-coral"]}>四花色</a>
+          <a href="/reading" class:list={["block px-8 py-[13px]", activeNav === "解牌" ? "text-coral" : "text-ink-soft hover:text-coral"]}>解牌</a>
+        </div>
       </nav>
     </header>
 
@@ -123,33 +125,36 @@ const ogImage = new URL(`/og/${ogNameFor(Astro.url.pathname)}.png`, Astro.site);
   </div>
 
   <script>
-    // ── 移动端导航(每次换页都重新绑定,因 header 会被换掉) ──
-    function initNav() {
-      const navToggle = document.getElementById("navToggle");
-      const mobileNav = document.getElementById("mobileNav");
-      if (!navToggle || !mobileNav) return;
-      const setOpen = (open: boolean) => {
-        mobileNav.classList.toggle("hidden", !open);
-        navToggle.setAttribute("aria-expanded", open ? "true" : "false");
-        navToggle.classList.toggle("is-open", open);
-      };
-      navToggle.addEventListener("click", () => setOpen(mobileNav.classList.contains("hidden")));
-      mobileNav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
+
+    // ── 手机菜单:展开 / 收起只切 .open 与 .is-open,过渡在下方 <style>。监听挂在 document 上,换页后照常有效 ──
+    const menuOpen = () => !!document.querySelector("#mobileNav.open");
+    function setMenu(open: boolean, doc: Document = document) {
+      const nav = doc.getElementById("mobileNav"), btn = doc.getElementById("navToggle");
+      if (!nav || !btn) return;
+      nav.classList.toggle("open", open);
+      btn.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", open ? "关闭导航菜单" : "打开导航菜单");
     }
-    document.addEventListener("astro:page-load", initNav);
-    // 关闭叠层菜单的公共逻辑(顶层绑定一次,避免 SPA 换页时监听泄漏)
-    const closeMobileNav = () => {
-      const mn = document.getElementById("mobileNav"), nt = document.getElementById("navToggle");
-      if (mn && nt) { mn.classList.add("hidden"); nt.setAttribute("aria-expanded", "false"); nt.classList.remove("is-open"); }
-    };
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMobileNav(); });
-    // 点击菜单与汉堡按钮以外的区域 → 收起叠层菜单
     document.addEventListener("click", (e) => {
-      const mn = document.getElementById("mobileNav"), nt = document.getElementById("navToggle");
-      if (!mn || !nt || mn.classList.contains("hidden")) return;
-      const t = e.target as Node;
-      if (mn.contains(t) || nt.contains(t)) return;
-      closeMobileNav();
+      const t = e.target as Element, link = t.closest<HTMLAnchorElement>("#mobileNav a");
+      if (t.closest("#navToggle")) setMenu(!menuOpen());
+      else if (link) {
+        // 去别的页:先染色示意已点中,菜单等新页面换上来再收;就在本页则直接收起
+        if (link.pathname === location.pathname) setMenu(false);
+        else link.classList.add("going");
+      } else if (menuOpen() && !t.closest("#mobileNav")) setMenu(false);
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+    // 换页会整个换掉导航栏:让新导航栏先呈展开态接上,再收起,收起的过渡才完整
+    document.addEventListener("astro:before-swap", (e) => {
+      if (menuOpen()) setMenu(true, (e as TransitionBeforeSwapEvent).newDocument);
+    });
+    document.addEventListener("astro:after-swap", () => {
+      if (!menuOpen()) return;
+      void document.getElementById("mobileNav")!.offsetHeight; // 先按展开态排一次版,移除 .open 时才有起点
+      setMenu(false);
     });
 
     // ════════ 库 → 单卡页:卡片「飞入落桌」转场(无刷新) ════════
@@ -353,12 +358,19 @@ const ogImage = new URL(`/og/${ogNameFor(Astro.url.pathname)}.png`, Astro.site);
     .nav-toggle.is-open .bar:nth-child(2) { opacity: 0; }
     .nav-toggle.is-open .bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-    /* 叠层菜单:出现时轻微下滑淡入(浮在内容之上,不挤压页面) */
-    .mobile-nav:not(.hidden) { animation: navDrop 0.22s ease both; transform-origin: top; }
-    @keyframes navDrop {
-      from { opacity: 0; transform: translateY(-10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    /* 叠层菜单:浮在内容之上,不挤压页面。展开时自上而下铺开、各项依次浮现;收起时先淡去文字,再原路收回。
+       收起后 visibility:hidden,键盘与读屏也到不了;它在收起动画结束时才切换。 */
+    .mobile-nav { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.3s; }
+    .mobile-nav.open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.38s cubic-bezier(0.22, 0.8, 0.25, 1), visibility 0s; }
+    .mobile-nav > div { min-height: 0; overflow: hidden; }
+    .mobile-nav a { opacity: 0; transform: translateY(-8px); transition: opacity 0.18s ease, transform 0.24s ease, color 0.15s ease; }
+    .mobile-nav.open a { opacity: 1; transform: none; transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.22, 0.8, 0.25, 1), color 0.15s ease; }
+    .mobile-nav.open a:nth-child(1) { transition-delay: 75ms, 75ms, 0s; }
+    .mobile-nav.open a:nth-child(2) { transition-delay: 110ms, 110ms, 0s; }
+    .mobile-nav.open a:nth-child(3) { transition-delay: 145ms, 145ms, 0s; }
+    .mobile-nav.open a:nth-child(4) { transition-delay: 180ms, 180ms, 0s; }
+    .mobile-nav.open a:nth-child(5) { transition-delay: 215ms, 215ms, 0s; }
+    .mobile-nav a.going { color: var(--color-coral); }
   </style>
 </body>
 </html>

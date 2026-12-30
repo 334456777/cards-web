@@ -63,20 +63,23 @@ npx cf builds create <Worker id> --branch main        # 不推送,手动重新�
 - **某张牌的专属文字 / 特质** → `src/lib/cards.ts` 的 `OVERRIDES`,按 `key`(`hearts_3` / `joker_red`)补 `lede`/`synth`/`sup`;再补 `traits`/`merits`/`flaws`/`note`(均可选)驱动单卡页底部「优势 / 劣势」双栏(随叠加态一明一暗,四者全空则整块不出现)。缺色映射:**缺♠→红桃 · 缺♥→黑桃 · 缺♣→方块 · 缺♦→梅花**。已覆盖 A/2/3–7/J/Q/K(8/9 用 `note`、10 用 `traits`)。
 - **同数字两两组合词条** → `src/lib/cards.ts` 的 `RANK_PAIRS`(A–9 全量,每阶 6 组、任一花色恰 3 组);单卡页只展示含本牌花色的那 3 组。
 - **某花色 / 某数字的通用含义** → `src/content/suits|ranks/*.json`(schema 在 `src/content.config.ts`);**精选组合** → `src/content/combinations/*.json`。
-- **解牌页** → 六步的分析规则、措辞与 HTML 都在 `src/lib/reading.ts`(纯函数,不碰 DOM),选牌、地址栏与偏向标记在 `src/lib/readingPage.ts`,样式在 `src/pages/reading.astro` 的全局 `<style>`(以 `.rd` 限定)。规则依据是 `txt/扑克牌占卜.txt` 的解牌顺序与举例。**新增分支或文案后,要让 `sampleHands()` 里有牌面能走到它**——字体用字与标点检查只看这些牌面渲染出的内容。
+- **解牌页** → 六步的分析规则、措辞与 HTML 都在 `src/lib/reading.ts`(纯函数,不碰 DOM),选牌、地址栏、偏向标记与问法提示在 `src/lib/readingPage.ts`(提示的判断规则是 `ASK`,文案在 `reading.astro` 的 `data-hint`,依据占卜守则「编程问题」一节),样式在 `src/pages/reading.astro` 的全局 `<style>`(以 `.rd` 限定)。规则依据是 `txt/扑克牌占卜.txt` 的解牌顺序与举例。用户输入的文字用系统字体(`--font-typed`),不用裁剪过的站内字体。**新增分支或文案后,要让 `sampleHands()` 里有牌面能走到它**——字体用字与标点检查只看这些牌面渲染出的内容。
 - **占卜守则 / 起卦法** → `src/pages/divination.astro`(镜像 `tutorial.astro` 骨架);入口在 `BaseLayout.astro` 导航/页脚、`index.astro` 门户卡。
 - **分享预览图** → `src/lib/og.ts`,每页一张 1200×630 PNG,构建时由 `src/pages/og/[name].png.ts` 生成到 `/og/<name>.png`,不进仓库。54 张单卡的图取自 `buildDeck()`,改文案即随之更新;**栏目页的图上文字与构图写在 `PAGES`,改页面标题时要同步,新增页面须补一项**(漏了构建会报错;404 沿用首页的图)。`og:image` 等标签在 `src/layouts/BaseLayout.astro`。
 - **导航 / 页脚 / `#rough` 手绘滤镜** → `src/layouts/BaseLayout.astro`;**主题色与字体 token**(`text-coral`/`bg-paper-deep`/`border-line`…)→ `src/styles/global.css`。
-- **页面外层容器统一用 `max-w-[1280px] mx-auto px-8`**(导航、页脚、`Divider`、各页面包屑 / 标题 / 正文一致,保证左缘对齐)。**新加的页沿用此模板**,勿用其它宽度 / 内边距。教程 / 守则的移动端目录 `.mtoc` 负边距(`-32px`)与该 `px-8` 绑定,改内边距时要同步。
+- **页面外层容器统一用 `max-w-[1280px] mx-auto px-8`**(导航、页脚、`Divider`、各页面包屑 / 标题 / 正文一致,保证左缘对齐)。**新加的页沿用此模板**,勿用其它宽度 / 内边距。窄屏步骤条 `.secbar` 的负边距(`-32px`)与该 `px-8` 绑定,改内边距时要同步。
+
+- **页内步骤条**(窄屏 <1024px 吸在导航栏下的一行目录)→ `src/components/SectionBar.astro`,用在教程、守则、四花色、单卡页;解牌页的目录由 `reading.ts` 输出,共用同一套样式(`global.css` 的 `.secbar`)。链接与小节用相同的 `data-sec` 对应,高亮在 `src/lib/sectionNav.ts`(桌面侧栏目录也用它)。标签限两三个字,320px 宽也要排得下一行。小节的锚点留白一律用 `scroll-mt-(--sec-top)`,勿写死数值。
 
 ### SPA 客户端路由(改交互必读)
 
 `BaseLayout.astro` 的 `<head>` 引了 `<ClientRouter />`,换页不刷新。**交互脚本必须在 `astro:page-load` 里(重新)初始化,离开页面前在 `astro:before-swap` 里清理**(否则换页后失效 / 监听泄漏):
 
 - 牌库筛选在 `src/lib/libraryFilter.ts`(`library` 与单卡页都引入):条件写在地址栏查询串,`astro:before-swap` 时就在新文档上筛好(滚动恢复才准),单卡页面包屑「牌库」经 `data-library-back` 带回条件。改地址用 `replaceState` 时**必须传回 `history.state`**,路由靠它记历史序号与滚动。
-- `library`/`tutorial`/`divination` 用 `astro:page-load`;后两者 scroll/IntersectionObserver 需在 `before-swap` 断开,且**用各自独立元素 id**(tutorial:`progress`/`c1..c5`/`data-t`;divination:`dvprogress`/`d1..d7`/`data-d`)避免串扰。
+- `library`/`tutorial`/`divination` 用 `astro:page-load`;后两者的阅读进度条监听 scroll,须在 `before-swap` 移除。
+- 手机菜单(`BaseLayout.astro`):只切 `#mobileNav` 的 `.open` 与按钮的 `.is-open`,展开 / 收起的过渡全在 CSS。换页会换掉整个导航栏,故 `before-swap` 时让新导航栏先呈展开态,`after-swap` 再收起,收起动画才完整。
 - `suits.astro` 与 `ComboBrowser.astro` 的 `define:vars` 脚本用 `window.__xxxBound` 守卫 + `astro:page-load`。切换花色时 `go()` 会点一下画廊对应的筛选按钮,故 `<ComboBrowser />` 必须排在 `suits.astro` 的脚本之前。
-- 解牌页(`readingPage.ts`):抽到的牌写在地址栏(`/reading?cards=hearts_6,hearts_7,diamonds_8`),`astro:before-swap` 时就在新文档上排好内容(后退时滚动恢复才准);问题与偏向只存 `sessionStorage`,**不要写进地址栏**。
+- 解牌页(`readingPage.ts`):抽到的牌写在地址栏(`/reading?cards=hearts_6,hearts_7,diamonds_8`),`astro:before-swap` 时就在新文档上排好内容(后退时滚动恢复才准);问题与偏向只存 `sessionStorage`,**不要写进地址栏**。`sessionStorage` 里也记着当前这组牌:地址里没有 `cards` 时(从导航回来)接着上次那一组,「清空」后才不再沿用。
 - 单卡页的叠加态开关(`.sp-switch`)在 `astro:page-load` 里给按钮绑定点击、切换 `document.body.classList` 的 `reverse`;标签 / 滑块 / 显义隐义文案的翻面全由 `[key].astro` 作用域 `<style>` 里的 `body.reverse …` 规则承接。`reverse` 的换页复位已在 `BaseLayout.astro` 的 `astro:before-swap` 统一 `remove`,故开关脚本无需自清理。
 
 ### 库 → 单卡页「飞牌落桌」转场

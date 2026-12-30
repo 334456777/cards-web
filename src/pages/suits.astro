@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Divider from "../components/Divider.astro";
 import ComboBrowser from "../components/ComboBrowser.astro";
+import SectionBar from "../components/SectionBar.astro";
 import { getCollection } from "astro:content";
 import { SUIT_ORDER, RANK_ORDER, SUIT_SYM, SUIT_CLS, SUIT_CN } from "../lib/cards";
 import type { SuitData } from "../lib/cards";
@@ -38,8 +39,16 @@ const RANKS = RANK_ORDER;
           {s.cn}
         </button>
       ))}
-      <a href="#combos" class="col-span-2 sm:ml-auto flex items-center justify-center py-2 text-[14.5px] font-medium text-gold hover:text-coral">组合浏览器 ↓</a>
+      <a href="#combos" class="hidden lg:flex ml-auto items-center py-2 text-[14.5px] font-medium text-gold hover:text-coral">组合浏览器 ↓</a>
     </div>
+
+    <!-- 前三项指向当前花色面板里的小节,切换花色时由脚本改写 href -->
+    <SectionBar items={[
+      { sec: "trait", label: "性格", title: "花色性格", href: "#hearts-trait" },
+      { sec: "place", label: "位置", title: "在体系里的位置", href: "#hearts-place" },
+      { sec: "ranks", label: "十三层", title: "A 到 K 十三层", href: "#hearts-ranks" },
+      { sec: "combos", label: "组合", title: "组合浏览器" },
+    ]} />
 
     <!-- 每个花色面板 -->
     {suits.map((s) => (
@@ -67,7 +76,7 @@ const RANKS = RANK_ORDER;
         <Divider />
 
         <!-- 花色性格 -->
-        <div class="max-w-[1010px] mx-auto">
+        <div id={`${s.key}-trait`} data-sec="trait" class="max-w-[1010px] mx-auto scroll-mt-(--sec-top)">
           <aside class="aside"><div class="pin">叠加态</div><div class="body">花色没有「好坏」。拨动开关，<em>同一性格</em>会在正向与阴影之间翻面——这正是落差体系读牌的方式。</div></aside>
           <h2 class="font-sans text-[13px] font-bold tracking-[0.18em] uppercase text-gold mb-[18px] flex items-center gap-[11px]">
             花色性格 · 正向 × 阴影
@@ -100,7 +109,7 @@ const RANKS = RANK_ORDER;
         <Divider />
 
         <!-- 四象限 -->
-        <div class="max-w-[680px] mx-auto">
+        <div id={`${s.key}-place`} data-sec="place" class="max-w-[680px] mx-auto scroll-mt-(--sec-top)">
           <aside class="aside"><div class="pin">注意阴阳颠倒</div><div class="body">颜色 ≠ 阴阳。方块虽<em>红</em>却属阴，梅花虽<em>黑</em>却属阳。四色按「心之动 / 客观存在」与「阴 / 阳」两轴分布。</div></aside>
           <h2 class="font-sans text-[13px] font-bold tracking-[0.18em] uppercase text-gold mb-[18px] flex items-center gap-[11px]">
             在体系里的位置
@@ -138,7 +147,7 @@ const RANKS = RANK_ORDER;
         <Divider label="A — K" />
 
         <!-- 13 张牌 -->
-        <div class="max-w-[1010px] mx-auto">
+        <div id={`${s.key}-ranks`} data-sec="ranks" class="max-w-[1010px] mx-auto scroll-mt-(--sec-top)">
           <h2 class="font-sans text-[13px] font-bold tracking-[0.18em] uppercase text-gold mb-[18px] flex items-center gap-[11px]">
             {s.cn} · 十三层
             <span class="flex-1 h-px bg-line" />
@@ -194,6 +203,7 @@ const RANKS = RANK_ORDER;
     const pv = SUIT_ORDER[(s - 1 + 4) % 4], nx = SUIT_ORDER[(s + 1) % 4];
     document.getElementById('prevCt').innerHTML = `<span class="${CLS[pv]==='r'?'text-suit-red':'text-ink'}">${SYM[pv]}</span>${CN[pv]}`;
     document.getElementById('nextCt').innerHTML = `<span class="${CLS[nx]==='r'?'text-suit-red':'text-ink'}">${SYM[nx]}</span>${CN[nx]}`;
+    document.querySelectorAll('.secbar a:not([data-sec="combos"])').forEach(a => a.setAttribute('href', `#${key}-${a.dataset.sec}`));
     if (crumb) crumb.textContent = CN[key] || '红桃';
     try { localStorage.setItem('suit-cur', key); } catch {}
     // 组合画廊先列出含当前花色的组合(ComboBrowser 的脚本在前,已绑定好筛选)
@@ -221,10 +231,10 @@ const RANKS = RANK_ORDER;
   let saved = 'hearts';
   try { saved = localStorage.getItem('suit-cur') || 'hearts'; } catch {}
   if (!SUIT_ORDER.includes(saved)) saved = 'hearts';
-  // 从 /suits#combos 进入时,花色面板显示出来后页面变高,需重新滚到组合浏览器
-  const toCombos = window.location?.hash === '#combos';
-  go(saved, !toCombos);
-  if (toCombos) document.getElementById('combos').scrollIntoView({ behavior: 'instant' });
+  // 带锚点进入时(/suits#combos、#spades-ranks 等),花色面板显示出来后页面变高,需重新滚到目标
+  const target = window.location?.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+  go(target?.closest('.suit-panel')?.dataset.suit || saved, !target);
+  if (target) target.scrollIntoView({ behavior: 'instant' });
 
   // toggle 开关交互
   document.querySelectorAll('.toggle-btn').forEach(btn => {
