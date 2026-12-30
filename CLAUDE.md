@@ -41,7 +41,7 @@ Workers Builds 连接 GitHub 仓库 `334456777/cards-web`。以下设置存在 C
 
 ```bash
 npx cf workers scripts search --name yusteven-cards   # 取 Worker 的 id
-npx cf builds list <Worker id>                        # 最近的构建
+npx cf builds list --worker <Worker id>               # 最近的构建
 npx cf builds logs <build_uuid>                       # 某次构建的日志
 npx cf builds create <Worker id> --branch main        # 不推送,手动重新构建并上线
 ```
