@@ -433,7 +433,10 @@ const TENS: [pair: string, lead: string, text: string][] = [
           <p><span class="cap">解</span>一张牌，先拆成花色与数字两重，再相乘，最后放回语境里。花色与数字<strong>互不统属</strong>：花色是「心往何处」，数字是「在第几层」，两者相乘，才是这张牌。下面用红桃三走一遍。</p>
 
           <div class="grid grid-cols-1 md:grid-cols-[150px_1fr] gap-[30px] items-center bg-paper-deep border border-line rounded-2xl p-[26px_30px]">
-            <img loading="lazy" src="/cards_svg/hearts_3.svg" alt="红桃三" class="w-[150px] block rounded-lg shadow-[0_12px_26px_-12px_rgba(43,39,34,0.55)] bg-white aspect-[238/333]" />
+            <a href="/cards/hearts_3" class="cue">
+              <span class="card-link"><img loading="lazy" src="/cards_svg/hearts_3.svg" alt="红桃三" class="w-full block aspect-[238/333]" /></span>
+              <span class="cue-text">↑ 点开这张牌<br />读它的显义与隐义</span>
+            </a>
             <div>
               <ol class="steps example">
                 <li><span class="n">①</span><b class="t">花色面</b><div class="d"><p>继承花色的性格。</p><p class="text-ink">红桃（阳 · 心之动）：积极、爱心、勇敢、生命力。</p></div></li>
@@ -441,7 +444,6 @@ const TENS: [pair: string, lead: string, text: string][] = [
                 <li><span class="n">③</span><b class="t">合成</b><div class="d"><p>两者相乘。</p><p class="text-ink">一个充满爱心、积极勇敢的基础人类。</p></div></li>
                 <li><span class="n">④</span><b class="t">问叠加态</b><div class="d"><p>此刻偏向显义，还是隐义？</p><p class="text-ink">优势是爱心积极勇敢；换个语境，劣势也是爱心积极勇敢——同一份特质的两面。</p></div></li>
               </ol>
-              <a href="/cards/hearts_3" class="act mt-5">翻开红桃三单卡页 →</a>
             </div>
           </div>
 
@@ -501,7 +503,7 @@ const TENS: [pair: string, lead: string, text: string][] = [
     color: #D97757;
   }
 
-  /* 四张 A:整张牌是链接,点开由 BaseLayout 的飞牌转场接到单卡页 */
+  /* 可点开的牌(四张 A、红桃三):点开由 BaseLayout 的飞牌转场接到单卡页 */
   .card-link {
     display: block;
     border-radius: 6px;
@@ -510,17 +512,22 @@ const TENS: [pair: string, lead: string, text: string][] = [
     box-shadow: 0 6px 16px -8px rgba(43, 39, 34, 0.5);
     transition: transform 0.2s, box-shadow 0.2s;
   }
-  .card-link:hover {
+  .card-link:hover, .cue:hover .card-link {
     transform: translateY(-5px);
     box-shadow: 0 14px 22px -10px rgba(43, 39, 34, 0.55);
   }
   @media (hover: none) {
-    .card-link:active { transform: scale(0.97); transition-duration: 0.09s; }
+    .card-link:active, .cue:active .card-link { transform: scale(0.97); transition-duration: 0.09s; }
   }
+  /* 红桃三:牌与下方的引导文字是同一个链接 */
+  .cue { display: block; width: 150px; }
+  .cue .card-link { border-radius: 8px; }
+  .cue-text { display: block; margin-top: 14px; font-family: var(--font-sans); font-size: 14px; font-weight: 500; line-height: 1.6; text-align: center; }
 
   /* 红桃三示例:排在面板里,名目列收窄 */
   .steps.example { border-top: 0; }
   .steps.example > li { grid-template-columns: 26px 84px minmax(0, 1fr); padding: 11px 0; }
+  .steps.example > li:last-child { border-bottom: 0; }
   .steps.example .d > * + * { margin-top: 1px; }
   /* 步骤里的举例:小牌面与说明同一行 */
   .eg { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; }
