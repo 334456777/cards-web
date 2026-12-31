@@ -318,7 +318,7 @@ export async function createReader(): Promise<Reader> {
       ? `<div class="rd-list ${cls}"><span>${label}</span><ul>${items.map((t) => `<li><i>${mark}</i><span>${t}</span></li>`).join("")}</ul></div>` : "";
     return (c.note ? `<p class="rd-note">${c.note}</p>` : "")
       + (c.traits.length ? `<div class="rd-tags">${c.traits.map((t) => `<span>${t}</span>`).join("")}</div>` : "")
-      + (c.merits.length || c.flaws.length ? `<div class="rd-lists">${list(c.merits, "＋", "pos", "优势")}${list(c.flaws, "－", "neg", "劣势")}</div>` : "");
+      + (c.merits.length || c.flaws.length ? `<div class="rd-lists">${list(c.merits, "+", "pos", "优势")}${list(c.flaws, "−", "neg", "劣势")}</div>` : "");
   }
 
   function single(c: CardData, i: number): string {

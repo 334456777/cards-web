@@ -191,7 +191,7 @@ const supNegBody = card.sup.neg.replace(/^换个语境：\s*/, "");
                 <ul class="space-y-[10px] m-0 list-none p-0">
                   {card.merits.map((m) => (
                     <li class="flex gap-[10px] text-ink text-[15.5px] leading-[1.6]">
-                      <span class="text-coral shrink-0 font-serif leading-[1.6]">＋</span>
+                      <span class="text-coral shrink-0 text-[20px] leading-[24.8px]">+</span>
                       <span set:html={m} />
                     </li>
                   ))}
@@ -203,7 +203,7 @@ const supNegBody = card.sup.neg.replace(/^换个语境：\s*/, "");
                 <ul class="space-y-[10px] m-0 list-none p-0">
                   {card.flaws.map((f) => (
                     <li class="flex gap-[10px] text-ink-soft text-[15.5px] leading-[1.6]">
-                      <span class="text-ink-faint shrink-0 font-serif leading-[1.6]">－</span>
+                      <span class="text-ink-faint shrink-0 text-[20px] leading-[24.8px]">−</span>
                       <span set:html={f} />
                     </li>
                   ))}

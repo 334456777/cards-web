@@ -9,10 +9,13 @@
 @font-face { font-family: "Noto Sans SC"; font-weight: 400; font-style: normal; font-display: optional; src: url("../assets/fonts/noto-sans-sc-400.woff2") format("woff2"); }
 @font-face { font-family: "Noto Sans SC"; font-weight: 500; font-style: normal; font-display: optional; src: url("../assets/fonts/noto-sans-sc-500.woff2") format("woff2"); }
 @font-face { font-family: "Noto Sans SC"; font-weight: 700; font-style: normal; font-display: optional; src: url("../assets/fonts/noto-sans-sc-700.woff2") format("woff2"); }
-/* 花色与花饰符号(♥♠♦♣★❦→① 等)单独一份,由 scripts/subset-symbols.py 生成:Noto SC 简体子集不含它们,
+/* 文字符号(♥♠♦♣★❦→①+−×· 等)单独一份,由 scripts/subset-symbols.py 生成:Noto SC 简体子集不含它们,
    交给系统兜底会各平台不一,iOS 上还可能变成彩色 emoji。排在字体栈首位,unicode-range 保证只管这些符号;
-   文件不足 4KB,由 Vite 内联进样式表,随 CSS 一同到达,不会先闪出系统字形。字重声明成区间,粗体处不再合成加粗。 */
-@font-face { font-family: "Site Symbols"; font-weight: 100 900; font-style: normal; font-display: block; src: url("../assets/fonts/symbols.woff2") format("woff2"); unicode-range: U+2190-21FF, U+2260-2265, U+2460-24FF, U+2600-27BF; }
+   文件不足 4KB,由 Vite 内联进样式表,随 CSS 一同到达,不会先闪出系统字形。同一符号全站只有这一个字形,各处只有颜色与大小不同:
+   字重声明成区间,粗体处不合成加粗;正体与斜体都指向同一文件,<em> 里也不会被压斜。
+   subset-symbols.py 按这里的 unicode-range 决定收哪些字,增减符号只改 range 再跑 npm run fonts。 */
+@font-face { font-family: "Site Symbols"; font-weight: 100 900; font-style: normal; font-display: block; src: url("../assets/fonts/symbols.woff2") format("woff2"); unicode-range: U+2B, U+B7, U+D7, U+2190-21FF, U+2212, U+2260-2265, U+2460-24FF, U+2600-27BF; }
+@font-face { font-family: "Site Symbols"; font-weight: 100 900; font-style: italic; font-display: block; src: url("../assets/fonts/symbols.woff2") format("woff2"); unicode-range: U+2B, U+B7, U+D7, U+2190-21FF, U+2212, U+2260-2265, U+2460-24FF, U+2600-27BF; }
 
 @theme {
   /* ── 配色 ── */
