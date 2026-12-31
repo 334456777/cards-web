@@ -48,7 +48,7 @@ const ogImage = new URL(`/og/${ogNameFor(Astro.url.pathname)}.png`, Astro.site);
   <meta name="twitter:image" content={ogImage}>
   <!-- 客户端路由:换页不刷新,卡片转场在其生命周期里完成 -->
   <ClientRouter />
-  <!-- 预加载首屏关键字重(本地子集字体,合计约 430KB):正文/UI 黑体 400、正文宋体 400、hero 标题宋体 900 -->
+  <!-- 预加载首屏关键字重(本地子集字体,合计约 440KB):正文/UI 黑体 400、正文宋体 400、hero 标题宋体 900 -->
   <link rel="preload" href={sans400} as="font" type="font/woff2" crossorigin>
   <link rel="preload" href={serif400} as="font" type="font/woff2" crossorigin>
   <link rel="preload" href={serif900} as="font" type="font/woff2" crossorigin>

@@ -1,0 +1,15 @@
+---
+/**
+ * 小牌面:正文里举例用的一张牌。card 写「♥6」或只写点数「3」;ghost 为没抽到、由牌面联想出的牌(虚线框)。
+ * 样式在 src/styles/article.css。
+ */
+interface Props {
+  card: string;
+  ghost?: boolean;
+}
+const { card, ghost = false } = Astro.props;
+const suit = card.match(/[♥♠♦♣]/)?.[0];
+const rank = card.replace(/[♥♠♦♣]/, "");
+const red = suit === "♥" || suit === "♦";
+---
+<span class:list={["tile", { red, ghost }]}>{rank}{suit && <i>{suit}</i>}{ghost && <span class="sr-only">（隐藏牌）</span>}</span>

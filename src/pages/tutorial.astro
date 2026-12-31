@@ -3,6 +3,86 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Divider from "../components/Divider.astro";
 import SectionBar from "../components/SectionBar.astro";
 import ReadingProgress from "../components/ReadingProgress.astro";
+import Tile from "../components/Tile.astro";
+import { suitText } from "../lib/suitText";
+import "../styles/article.css";
+
+type Pair = [label: string, text: string];
+
+/** 四花色:key 对应单卡页地址与牌面图 */
+const SUITS = [
+  { key: "hearts", sym: "♥", cn: "红桃", yy: "阳 · 心之动", pos: "积极、主动、勇敢、爱心、生命力、向上进取，带着创造的驱动力。", neg: "也可代表缺乏积极、缺乏勇敢、缺乏爱心；有勇无谋、麻木、乱方向，或太过好心、软弱；或这份勇敢被他人利用。" },
+  { key: "spades", sym: "♠", cn: "黑桃", yy: "阴 · 心之动", pos: "承载、沉淀、厚重、基底、潜能、深入挖掘、包容；也是休整、优化、改进，谦虚、稳重、沉着、冷静。", neg: "破坏、抽离、消亡；也可指自私、视野狭隘、自大傲慢、内心混乱，或反向的扩张打破。" },
+  { key: "clubs", sym: "♣", cn: "梅花", yy: "阳（黑色）· 客观存在", pos: "已坍缩 / 显化，具象、实体、可见——有形的行动、思想、成果与产品。", neg: "固化、被有形的思想智慧所困；或缺少行动、缺乏建树、尚未结果。" },
+  { key: "diamonds", sym: "♦", cn: "方块", yy: "阴（红色）· 客观存在", pos: "未显化 / 潜在，概率场、无尽可能；规则、边界、形状，可塑性强。", neg: "未行动、未建树、未探索；或太固化、偏向太多。" },
+];
+
+/** 两色同现:more 里「缺」是没有到场的花色带来的缺口,「极致」是两张十相组时的样子 */
+const PAIRS: { syms: string; name: string; tag: string; text: string; more?: Pair }[] = [
+  { syms: "♥♣", name: "红桃 + 梅花", tag: "生发", text: "积极行动、勇于创造，不断进取拓展；一种生机勃勃、无尽生发的状态，生命力充沛。" },
+  { syms: "♥♦", name: "红桃 + 方块", tag: "酝酿", text: "创作进行时的状态：敞开心扉，让无尽想法在同一个平台上互动、流通。", more: ["缺", "没有梅花，一切仍在等待被显化。"] },
+  { syms: "♠♦", name: "黑桃 + 方块", tag: "留存", text: "把造物安放、留存、持续维系——有平台、有入口，能量可以流经。", more: ["缺", "没有红桃注入，看似长存，其实在缓慢地生灰、发霉、消亡。"] },
+  { syms: "♠♣", name: "黑桃 + 梅花", tag: "拆解", text: "被剥离的、摧毁性质的状态：汲取、抽离、切割、破坏——既没有红桃的持续注入，也没有方块的平台可流入流出。", more: ["极致", "另一面则是极致的承载、包容与深入挖掘。"] },
+  { syms: "♥♠", name: "红桃 + 黑桃", tag: "待偏向", text: "初始的空白、初始的未偏向——像还没落笔的画板，等待被偏向。", more: ["极致", "360 度任意偏向、永无止境的极化。"] },
+  { syms: "♦♣", name: "方块 + 梅花", tag: "基底", text: "一种初始的未塑造状态——像待用的原料、还没调成的颜料；一面未显化，一面已坍缩，是同一事物的两种视角。", more: ["极致", "以无限为基底，任意衍生规则、创造与灵感。"] },
+];
+
+const MISSING = [
+  { gone: "♦", name: "缺方块", lead: "失去边界", text: "整个世界乱套、无规则、卡死态——没有边界、大小、范围，所有东西混乱地堆叠卡在一起，固化、僵硬、顽固。" },
+  { gone: "♥", name: "缺红桃", lead: "失去生机", text: "没有生机、没有活力、没有进取：所有造物开始糜烂、消退，没有新的灵感与创生注入，宇宙走向死寂。" },
+  { gone: "♠", name: "缺黑桃", lead: "无从沉淀", text: "只会加、不知道减，一味向前而无法复盘、沉淀、巩固与凝聚：造物粗糙混乱，潜能无人向下挖掘，终至全面腐败。" },
+  { gone: "♣", name: "缺梅花", lead: "无可落地", text: "没有任何产物可以落地：全是抽象的概念、混沌的概率场，再丰富也只是未显化的状态，无法成形为实。" },
+];
+
+/** 十三层:text 是主要含义,kv 是补充的名目 */
+type Layer = { n: string; sub?: string; name: string; text: string; kv?: Pair[] };
+const LAYERS: { group: string; human?: boolean; intro?: string; items: Layer[] }[] = [
+  { group: "起始意识", items: [
+    { n: "A", sub: "尖 · 1", name: "起初意识", text: "最起始的单点，也可以是聚合为一的单点；像分形，不同分辨率下特点不同。", kv: [["阴阳", "阳 / 男"], ["对应", "K 的初始低百分比态"], ["比喻", "人体的脊柱"], ["借来理解", "植物的特点"]] },
+    { n: "2", name: "互动", text: "更近动物的生存层面。2 号的组合多是象征，不专指人类，也含动物、植物与一切造物。", kv: [["阴阳", "阴 / 女"], ["对应", "Q 的初始态"], ["比喻", "眼睛——关乎互动、看待与渲染"], ["借来理解", "动物的特点"]] },
+  ] },
+  { group: "人类层级 3–9", human: true, intro: "一条由浅入深的进化线。每往上一阶，都把前面所有的花色牌一并补强——并非数值变大，而是层面跃迁。算上 A（植物）与 2（动物），便是意识发展的九大阶，每一阶又可再分初、中、高阶。", items: [
+    { n: "3", name: "基础复合", text: "最基本的人类。意识开始复合叠加，多种面相初现，善恶未分。", kv: [["比喻", "喉咙——表达、变化、多样、创造、呈现"], ["放宽看", "抛开人类，任何基础事物也有这四类面相；何为「基础」，取决于你选的分辨率与定义"]] },
+    { n: "4", name: "生出「心」", text: "经历、思考、思想进化后的人类，各有不同经历与感受，长出自主的想法与内心。" },
+    { n: "5", name: "佼佼者", text: "三四号中的优异者，某一专长、技能或特质突出。", kv: [["相对时位", "父母对孩子、老师对学生、医生对病人、主管对员工"], ["也可代表", "律师、教师等专业人士"]] },
+    { n: "6", name: "跳出自我", text: "博学渊博、广识智慧，向万物学习，开始接纳并朝向超脱自我。", kv: [["分界", "「虚学」的上限到 5 号为止，6 号是转向实学的跳板"], ["瓶颈", "最常见的一处，大量意识体停留在此"]] },
+    { n: "7", name: "领悟落差", text: "通达世间万物，以差异与复合态运作，统筹各种落差；更进一步超脱自我。", kv: [["位置", "十三层的中间牌"]] },
+    { n: "8", name: "超越规则", text: "无人格 / 无定义 / 无态，理解并设计、解构规则、框架与体系。", kv: [["占卜中", "变牌（癞子），可替代或演变成其他牌"], ["条件", "须四色俱全"]] },
+    { n: "9", name: "不可描述", text: "层面碾压、强度无上限，非此层级无法窥探。", kv: [["也可象征", "特定框架内最强的作品 / 产物"]] },
+  ] },
+  { group: "圆满", items: [
+    { n: "10", name: "圆满 / 极致", text: "非人类层级，理论上达不到；四花色的十本身动态、不断循环。「圆满即不圆满」。" },
+  ] },
+  { group: "权位", items: [
+    { n: "J", sub: "勾", name: "官位", text: "自主意识的权力与意志。官与命令即决策、抉择，深一层关乎决定生死。", kv: [["也可指", "上位者，或难以抗衡的事物"], ["区别", "时位不同于「5 对 3」或 7 号落差牌"]] },
+    { n: "Q", name: "女王", text: "阴性面向的极致意志。" },
+    { n: "K", name: "国王", text: "阳性面向的极致意志。" },
+  ] },
+  { group: "混沌与有序", items: [
+    { n: "★", sub: "大 / 小王", name: "混沌与有序", text: "初始阴阳一体；既是创始起点，又是圆融归零。" },
+  ] },
+];
+const STAIRS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+
+/** 低看不见高:to 是最多看到的号数,maybe 是有条件才看得见的号数 */
+const SIGHT = [
+  { who: "2 号", self: [2], to: 3, say: "最多看到 3 号" },
+  { who: "3、4 号", self: [3, 4], to: 5, say: "最多看到 5 号" },
+  { who: "5 号", self: [5], to: 5, maybe: 6, say: "求进取，才看得见 6 号" },
+  { who: "6 号", self: [6], to: 7, say: "最多看到 7 号；要看见 7 号，也须先到 6 号" },
+  { who: "7 号", self: [7], to: 8, say: "看得见 8 号" },
+  { who: "8 号", self: [8], to: 8, say: "看不见 9 号" },
+  { who: "9 号", self: [9], to: 9, say: "只有 9 号才能看见 9 号" },
+];
+
+const TENS: [pair: string, lead: string, text: string][] = [
+  ["♥10 + ♠10", "偏向的极致", "可正可负、360 度任意偏向，随意极化到不同程度。"],
+  ["♦10 + ♣10", "以无限为基底", "任意无限化的规则、创造、灵感与衍生拓展。"],
+  ["♥10 + ♣10", "造物的极致", "创造、行动、开创、分享、奉献、发散、创新、灵感、向前、进取皆推到极致，永无止境。"],
+  ["♠10 + ♣10", "极致的保守与摧毁", "隐藏、退缩、破坏、扭曲、分割；也是极致的承载、包容、容纳、理解、领悟、潜能与深入挖掘。"],
+  ["♦10 + ♠10", "极致的吸收", "吞噬、消减、构思、灵感、压缩、聚合、整合、梳理、臣服、层次、差别、想法、控制、打破——既无规则约束，也是规则与约束。"],
+  ["♥10 + ♦10", "极致的能量支撑", "无尽的力量与能量：永恒、注入、照亮、服务、共享，可无约束地用于创造与维持。"],
+];
 ---
 
 <BaseLayout title="教程" description="落差扑克牌占卜教程：牌面如何由花色面 × 数字面合成，花色与数字的层级，以及正逆叠加态的解牌入门。" activeNav="教程">
@@ -61,14 +141,38 @@ import ReadingProgress from "../components/ReadingProgress.astro";
             <div class="font-sans text-sm text-ink-faint mt-[6px] tracking-[0.04em] font-medium">非线性 · 叠加态 · 优势即劣势</div>
           </div>
         </div>
-        <div class="text-ink-soft">
-          <aside class="aside"><div class="pin">一句话</div><div class="body">这不是「抽到好牌就吉、坏牌就凶」的体系。每张牌<em>同时</em>是它自己和它的反面，吉凶由语境决定。</div></aside>
-          <p class="mb-5"><span class="float-left font-serif font-black text-gold text-[70px] leading-[0.72] pt-[7px] pr-[14px]">落</span>差体系是一套<strong class="text-ink font-bold">非线性</strong>的解牌方法。它不把牌排成「从弱到强」的直线，而是认为每一张牌、每一种花色，都能在同一时刻代表自身，也代表自身的反面——这就是<span class="underline decoration-coral decoration-wavy decoration-2 underline-offset-1">叠加态</span>。</p>
-          <p class="mb-5">所以读牌时，我们不问「这是好牌还是坏牌」，而问「在此刻的语境里，它偏向哪一面」。同一份勇敢，可以是照亮众人的热忱，也可以是用力过猛、被人利用的莽撞。两者并非先后，而是<strong class="text-ink font-bold">同一个存在</strong>。</p>
-          <blockquote class="my-[30px] py-1 pl-[26px] border-l-[3px] border-gold font-serif text-2xl leading-[1.5] text-ink">
+        <div class="art">
+          <aside class="aside"><div class="pin">一句话</div>这不是「抽到好牌就吉、坏牌就凶」的体系。每张牌<em>同时</em>是它自己和它的反面，吉凶由语境决定。</aside>
+          <p><span class="cap">落</span>差体系是一套<strong>非线性</strong>的解牌方法。每一张牌、每一种花色，都能在同一时刻代表自身，也代表自身的反面——这就是<span class="term">叠加态</span>。</p>
+
+          <table class="tbl even">
+            <thead><tr><th style="width:21%">读牌时</th><th>线性的读法</th><th class="on">落差的读法</th></tr></thead>
+            <tbody>
+              <tr><th>怎么看牌</th><td>从弱到强，排成一条直线</td><td class="on">每张牌同时是自己，也是自己的反面</td></tr>
+              <tr><th>怎么提问</th><td>这是好牌还是坏牌？</td><td class="on">在此刻的语境里，它偏向哪一面？</td></tr>
+            </tbody>
+          </table>
+
+          <figure class="poles">
+            <span>照亮众人的热忱</span>
+            <b>同一份勇敢</b>
+            <span>用力过猛、被人利用的莽撞</span>
+            <figcaption>两者并非先后，而是<strong>同一个存在</strong>。</figcaption>
+          </figure>
+
+          <blockquote class="py-1 pl-[26px] border-l-[3px] border-gold font-serif text-2xl leading-[1.5] text-ink">
             优势即劣势，劣势即优势——<span class="text-suit-red font-bold">随语境翻转，二者同时成立。</span>
           </blockquote>
-          <p>每张牌的含义由两条线索叠合：它的<strong class="text-ink font-bold">花色</strong>（心往何处），以及它的<strong class="text-ink font-bold">数字</strong>（处在第几层落差）。「落差」指的正是这十三层之间的高下与转化关系。读懂一张牌，就是读懂这两重含义如何在具体处境里相乘、显隐。</p>
+
+          <h3>一张牌由两条线索叠合</h3>
+          <div class="flow">
+            <div class="cell"><b>花色</b>心往何处</div>
+            <span class="op">×</span>
+            <div class="cell"><b>数字</b>处在第几层落差</div>
+            <span class="op to">→</span>
+            <div class="cell out"><b>一张牌的含义</b>在具体处境里相乘、显隐</div>
+          </div>
+          <p>「落差」指的正是这十三层之间的高下与转化关系。</p>
         </div>
       </section>
 
@@ -83,67 +187,84 @@ import ReadingProgress from "../components/ReadingProgress.astro";
             <div class="font-sans text-sm text-ink-faint mt-[6px] tracking-[0.04em] font-medium">心之动 与 客观存在 · 阴阳互嵌</div>
           </div>
         </div>
-        <div class="text-ink-soft">
-          <p class="mb-5"><span class="float-left font-serif font-black text-gold text-[70px] leading-[0.72] pt-[7px] pr-[14px]">四</span>种花色分作两类：<strong class="text-ink font-bold">♥ 红桃</strong>与<strong class="text-ink font-bold">♠ 黑桃</strong>是<span class="text-gold font-medium">心之动</span>——带有偏向、关乎意志；<strong class="text-ink font-bold">♣ 梅花</strong>与<strong class="text-ink font-bold">♦ 方块</strong>是<span class="text-gold font-medium">客观存在</span>——无心之动、无所偏向，是同一存在的两面：显性与隐性、坍缩与未显化、实体与无形。四色相互嵌套、依存、转化，谁也离不开谁。</p>
+        <div class="art">
+          <p><span class="cap">四</span>种花色分作两类：一类是<strong>心之动</strong>，一类是<strong>客观存在</strong>。客观存在的两色，是同一存在的两面。四色相互嵌套、依存、转化，谁也离不开谁。</p>
 
-          <div class="border-t border-line py-[22px] grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-[18px] sm:gap-[22px] items-start">
-            <img loading="lazy" src="/cards_svg/hearts_A.svg" alt="红桃" class="w-full block rounded-md shadow-[0_6px_16px_-8px_rgba(43,39,34,0.5)] bg-white aspect-[238/333]" />
-            <div>
-              <div class="flex flex-wrap items-baseline gap-x-3 mb-1"><span class="text-[26px] leading-none text-suit-red">♥</span><h3 class="font-serif font-bold text-[23px] whitespace-nowrap">红桃</h3><span class="font-sans text-[13px] text-ink-faint tracking-[0.06em] font-medium">阳 · 心之动</span></div>
-              <div class="mt-[10px] space-y-[7px]">
-                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-coral pt-1">正向</span><span class="text-ink">积极、主动、勇敢、爱心、生命力、向上进取，带着创造的驱动力。</span></div>
-                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-ink-faint pt-1">阴影</span><span>也可代表缺乏积极、缺乏勇敢、缺乏爱心；有勇无谋、麻木、乱方向，或太过好心、软弱；或这份勇敢被他人利用。</span></div>
+          <table class="tbl even">
+            <thead><tr><th style="width:15%"></th><th>心之动<br />带有偏向、关乎意志</th><th>客观存在<br />无心之动、无所偏向</th></tr></thead>
+            <tbody>
+              <tr><th>阳</th><td><strong><span class="r">♥</span> 红桃</strong><br />正向的偏向</td><td><strong>♣ 梅花</strong><br />显性、坍缩、实体</td></tr>
+              <tr><th>阴</th><td><strong>♠ 黑桃</strong><br />负向的偏向</td><td><strong><span class="r">♦</span> 方块</strong><br />隐性、未显化、无形</td></tr>
+            </tbody>
+          </table>
+
+          <h3>四色各自的两面</h3>
+          <p>点开任意一张 A，读它的显义与隐义。</p>
+          <div>
+            {SUITS.map((s) => (
+              <div class="border-t border-line py-[22px] grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-[18px] sm:gap-[22px] items-start">
+                <a href={`/cards/${s.key}_A`} class="card-link" aria-label={`翻开${s.cn} A 单卡页`}>
+                  <img loading="lazy" src={`/cards_svg/${s.key}_A.svg`} alt={`${s.cn} A`} class="w-full block aspect-[238/333]" />
+                </a>
+                <div>
+                  <div class="flex flex-wrap items-baseline gap-x-3 mb-1"><span class:list={["text-[26px] leading-none", s.sym === "♥" || s.sym === "♦" ? "r" : "k"]}>{s.sym}</span><h4 class="font-serif font-bold text-[23px] whitespace-nowrap text-ink">{s.cn}</h4><span class="font-sans text-[13px] text-ink-faint tracking-[0.06em] font-medium">{s.yy}</span></div>
+                  <div class="mt-[10px] space-y-[7px]">
+                    <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[12.5px] font-bold text-coral pt-[3px]">正向</span><span class="text-ink">{s.pos}</span></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[12.5px] font-bold text-ink-faint pt-[3px]">阴影</span><span>{s.neg}</span></div>
+                  </div>
+                </div>
               </div>
+            ))}
+          </div>
+
+          <h3>一个例子：发霉的南瓜</h3>
+          <p>「好 / 坏、有用 / 没用」都是你心里的偏向，事物本身只是「在那儿」。</p>
+          <table class="tbl even">
+            <thead><tr><th style="width:27%"></th><th>一只南瓜</th><th>一只老鼠</th></tr></thead>
+            <tbody>
+              <tr><th><span class="r">♥</span> 正向<small>你的偏向</small></th><td>雕刻它才有意思</td><td>它有益</td></tr>
+              <tr><th>♠ 负向<small>你的偏向</small></th><td>发霉可惜</td><td>它可恶</td></tr>
+              <tr><th><span class="r">♦</span> 未定的潜在<small>事物本身</small></th><td>它就在那儿，无所谓好坏</td><td>老鼠本身中性；还没固化的念头，也仍是 <span class="r">♦</span></td></tr>
+              <tr><th>♣ 已成形的实物<small>事物本身</small></th><td>标上价格、拿去雕刻，就<span class="term">坍缩</span>了一次（<span class="r">♦</span> → <span class="k">♣</span>）</td><td>「老鼠可恶」一旦固化、说出口，就像思想里长出了一朵 <span class="k">♣</span></td></tr>
+            </tbody>
+          </table>
+          <p>坍缩出来的信念，还能<strong>再起一次偏向</strong>：</p>
+          <div class="flow">
+            <div class="cell"><b>♣</b>「老鼠可恶」这条信念</div>
+            <span class="op to">→</span>
+            <div class="cell"><b>再叠一个 <span class="r">♥</span></b>有人积极认同它</div>
+            <span class="op to">→</span>
+            <div class="cell"><b>再叠一个 <span class="r">♦</span></b>有人发现它还能拆解、还有别的可能</div>
+            <span class="op to">→</span>
+            <div class="cell out"><b>层层迭代</b>这样的叠加永无止境</div>
+          </div>
+          <ul class="points">
+            <li><b>四色同时在场</b><span>同一只南瓜，四种花色同时叠在它身上；一条信念，也同时牵着四种花色。</span></li>
+            <li><b>换个视角就等价</b><span>对一头大象或一座山峰来说，发霉的南瓜和雕过的南瓜，也可以是等价的。</span></li>
+            <li><b>概念也一样</b><span>不只是实物：身高体重、思想、价值观，本身也无所谓正负。</span></li>
+            <li><b>没有偏向，就没有衍生</b><span>若没有主观去偏向它，南瓜也衍生不出多姿多彩的存在——无法「分之用」出更多、无法无限化地拓展。主观与客观，本就是同一存在。</span></li>
+          </ul>
+
+          <h3>四色螺旋</h3>
+          <div class="cycle">
+            <svg viewBox="0 0 236 236" role="img" aria-label="四色循环：红桃之上是黑桃，黑桃之上是梅花，梅花之上是方块，方块之上又是红桃">
+              <defs><marker id="ringArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></marker></defs>
+              <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" marker-end="url(#ringArrow)">
+                <path d="M145 30 A92 92 0 0 1 206 91" /><path d="M206 145 A92 92 0 0 1 145 206" /><path d="M91 206 A92 92 0 0 1 30 145" /><path d="M30 91 A92 92 0 0 1 91 30" />
+              </g>
+              <text class="s red" x="118" y="26">♥</text><text class="s" x="210" y="118">♠</text><text class="s" x="118" y="210">♣</text><text class="s red" x="26" y="118">♦</text>
+              <text class="c" x="118" y="107">顺着：向上叠生</text><text class="c" x="118" y="130">逆着：反向下克</text>
+            </svg>
+            <div>
+              <p class="mb-3">红桃之上有黑桃，黑桃之上有梅花，梅花之上有方块，方块之上又回到红桃。它们从不孤立，每一色里都含着别的颜色：</p>
+              <ul class="points">
+                <li><b><span class="r">♥</span> 过度，成了 ♠</b><span>原始生活里，过度去触碰危险，被猛兽袭击而亡。</span></li>
+                <li><b>♠ 过度，又是 <span class="r">♥</span></b><span>衍生出「自我之爱、让万物服务自身」，换个视角看其实又是 <span class="r">♥</span>；人主动把自己送给猛兽，也是一种 <span class="r">♥</span>。</span></li>
+                <li><b><span class="r">♦</span> 单靠自己不够</b><span>友好的条框，面对袭击仍会遭殃。</span></li>
+                <li><b>♣ 固化，要回到 <span class="r">♦</span></b><span>能造工具、种田打铁，却可能固化成「一辈子只会一技」，须打破。</span></li>
+              </ul>
             </div>
           </div>
-
-          <div class="border-t border-line py-[22px] grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-[18px] sm:gap-[22px] items-start">
-            <img loading="lazy" src="/cards_svg/spades_A.svg" alt="黑桃" class="w-full block rounded-md shadow-[0_6px_16px_-8px_rgba(43,39,34,0.5)] bg-white aspect-[238/333]" />
-            <div>
-              <div class="flex flex-wrap items-baseline gap-x-3 mb-1"><span class="text-[26px] leading-none text-ink">♠</span><h3 class="font-serif font-bold text-[23px] whitespace-nowrap">黑桃</h3><span class="font-sans text-[13px] text-ink-faint tracking-[0.06em] font-medium">阴 · 心之动</span></div>
-              <div class="mt-[10px] space-y-[7px]">
-                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-coral pt-1">正向</span><span class="text-ink">承载、沉淀、厚重、基底、潜能、深入挖掘、包容；也是休整、优化、改进，谦虚、稳重、沉着、冷静。</span></div>
-                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-ink-faint pt-1">阴影</span><span>破坏、抽离、消亡；也可指自私、视野狭隘、自大傲慢、内心混乱，或反向的扩张打破。</span></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="border-t border-line py-[22px] grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-[18px] sm:gap-[22px] items-start">
-            <img loading="lazy" src="/cards_svg/clubs_A.svg" alt="梅花" class="w-full block rounded-md shadow-[0_6px_16px_-8px_rgba(43,39,34,0.5)] bg-white aspect-[238/333]" />
-            <div>
-              <div class="flex flex-wrap items-baseline gap-x-3 mb-1"><span class="text-[26px] leading-none text-ink">♣</span><h3 class="font-serif font-bold text-[23px] whitespace-nowrap">梅花</h3><span class="font-sans text-[13px] text-ink-faint tracking-[0.06em] font-medium">阳（黑色）· 客观存在</span></div>
-              <div class="mt-[10px] space-y-[7px]">
-                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-coral pt-1">正向</span><span class="text-ink">已坍缩 / 显化，具象、实体、可见——有形的行动、思想、成果与产品。</span></div>
-                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-ink-faint pt-1">阴影</span><span>固化、被有形的思想智慧所困；或缺少行动、缺乏建树、尚未结果。</span></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="border-t border-line py-[22px] grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-[18px] sm:gap-[22px] items-start">
-            <img loading="lazy" src="/cards_svg/diamonds_A.svg" alt="方块" class="w-full block rounded-md shadow-[0_6px_16px_-8px_rgba(43,39,34,0.5)] bg-white aspect-[238/333]" />
-            <div>
-              <div class="flex flex-wrap items-baseline gap-x-3 mb-1"><span class="text-[26px] leading-none text-suit-red">♦</span><h3 class="font-serif font-bold text-[23px] whitespace-nowrap">方块</h3><span class="font-sans text-[13px] text-ink-faint tracking-[0.06em] font-medium">阴（红色）· 客观存在</span></div>
-              <div class="mt-[10px] space-y-[7px]">
-                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-coral pt-1">正向</span><span class="text-ink">未显化 / 潜在，概率场、无尽可能；规则、边界、形状，可塑性强。</span></div>
-                <div class="grid grid-cols-1 sm:grid-cols-[62px_1fr] sm:gap-3 text-base leading-[1.6]"><span class="font-sans text-[11.5px] font-bold tracking-[0.1em] uppercase text-ink-faint pt-1">阴影</span><span>未行动、未建树、未探索；或太固化、偏向太多。</span></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 一个例子:把四花色落到一只南瓜上 -->
-          <div class="bg-paper-deep border border-line rounded-2xl p-[24px_28px] mt-[28px]">
-            <div class="font-sans text-[12.5px] tracking-[0.16em] uppercase text-gold font-bold mb-[12px]">一个例子 · 发霉的南瓜</div>
-            <p class="mb-[14px] text-[16.5px] leading-[1.72]">一只南瓜——你觉得它<strong class="text-ink">发霉可惜</strong>、还是觉得<strong class="text-ink">雕刻它才有意思</strong>，这些「好 / 坏、有用 / 没用」都是你心里的<span class="text-suit-red font-medium">偏向</span>（♥ 正向 / ♠ 负向，<b class="text-ink">心之动</b>）。而南瓜本身只是「在那儿」，无所谓好坏，这是它的<span class="text-gold font-medium">客观存在</span>（♦ 未定的潜在 / ♣ 已成形的实物）。一旦你给它标上价格、或拿去雕刻，这只原本未定的南瓜就<span class="underline decoration-coral decoration-wavy decoration-2 underline-offset-1">坍缩</span>了一次（♦ → ♣）。<strong class="text-ink">同一只南瓜，四种花色同时叠在它身上。</strong>而对一头大象或一座山峰来说，发霉的南瓜和雕过的南瓜，也可以是等价的。</p>
-            <p class="text-[16.5px] leading-[1.72]">对「老鼠」也一样：你说它<strong class="text-ink">可恶</strong>（♠）、说它<strong class="text-ink">有益</strong>（♥），是你的偏向；老鼠本身中性（♦ ♣）；而「老鼠可恶」这条信念一旦固化、说出口，就像思想里长出了一朵 ♣，那些还没固化的潜在则仍是 ♦。你甚至能对这条信念<em class="text-suit-red not-italic font-medium">再起一次偏向</em>——有人积极认同它，便叠上一个 ♥；有人发现它还能拆解、还有别的可能，又叠上一个 ♦。于是一条信念同时牵着四种花色，这样的叠加可以层层迭代、永无止境。不只是实物：连<strong class="text-ink">身高体重、思想、价值观</strong>这类概念，本身也无所谓正负。反过来，若没有主观去偏向它，南瓜也衍生不出多姿多彩的存在——<strong class="text-ink">没有偏向，就无法「分之用」出更多、无法无限化地拓展</strong>；主观与客观，本就是同一存在。</p>
-          </div>
-
-          <div class="flex items-center gap-[16px] my-[26px]">
-            <span class="flex-1 h-px bg-line"></span>
-            <span class="text-gold text-sm tracking-[0.3em] opacity-80">❦</span>
-            <span class="flex-1 h-px bg-line"></span>
-          </div>
-
-          <aside class="aside mt-[26px]"><div class="pin">四色螺旋</div><div class="body">四花色还彼此<em>叠生</em>：红桃在黑桃上生长，黑桃之上有梅花，梅花之上有方块，方块之上又回到红桃——♥→♠→♣→♦→♥ 无尽螺旋，层层向上叠生、也可反向下克。它们从不孤立，而是相互嵌套、循环依存的同一存在。举两个互含的例子：原始生活里，♥ 过度去触碰危险、被猛兽袭击而亡，就成了 ♠；而 ♠ 过度衍生出「自我之爱、让万物服务自身」，换个视角看其实又是 ♥——人主动把自己送给猛兽，也是一种 ♥。♦ 与 ♣ 亦然：♦ 的友好条框面对袭击仍会遭殃，♣ 能造工具、种田打铁却可能固化成「一辈子只会一技」，须打破、回到 ♦。</div></aside>
         </div>
       </section>
 
@@ -158,60 +279,47 @@ import ReadingProgress from "../components/ReadingProgress.astro";
             <div class="font-sans text-sm text-ink-faint mt-[6px] tracking-[0.04em] font-medium">嵌套 · 依存 · 转化</div>
           </div>
         </div>
-        <div class="text-ink-soft">
-          <aside class="aside"><div class="pin">只收精选</div><div class="body">体系里组合<em>无穷</em>，本站只收录精选，直观给出大致含义——不针对具体问题。未收录的，按语境自行解读。</div></aside>
-          <p class="mb-5"><span class="float-left font-serif font-black text-gold text-[70px] leading-[0.72] pt-[7px] pr-[14px]">花</span>色不是孤立的。两种、三种花色同时出现，会嵌套、依存、转化出新的状态。下面是几组精选组合，读它们时，记得每一组也都带着自己的反面。若按创造的先后看：先有 ♥♠（画板 / 想法）与 ♦♣（颜料 / 原料）备好，最先动手创造的便是 ♥♣——由它衍生出宇宙的各种造物。</p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-[18px] mt-2">
-            <div class="border border-line rounded-xl bg-paper-deep p-[20px_22px]">
-              <div class="flex items-center gap-[7px] mb-[10px] font-sans"><span class="text-[21px] text-suit-red leading-none">♥</span><span class="text-gold text-sm">+</span><span class="text-[21px] text-ink leading-none">♣</span><span class="font-bold text-sm ml-[5px] text-ink whitespace-nowrap">红桃 + 梅花</span></div>
-              <p class="text-[15.5px] text-ink-soft leading-[1.68]">积极行动、勇于创造，不断进取拓展；一种生机勃勃、无尽生发的状态，生命力充沛。</p>
-            </div>
-            <div class="border border-line rounded-xl bg-paper-deep p-[20px_22px]">
-              <div class="flex items-center gap-[7px] mb-[10px] font-sans"><span class="text-[21px] text-ink leading-none">♠</span><span class="text-gold text-sm">+</span><span class="text-[21px] text-ink leading-none">♣</span><span class="font-bold text-sm ml-[5px] text-ink whitespace-nowrap">黑桃 + 梅花</span></div>
-              <p class="text-[15.5px] text-ink-soft leading-[1.68]">被剥离的、摧毁性质的状态：汲取、抽离、切割、破坏——既没有红桃的持续注入，也没有方块的平台可流入流出；推到极致（十），另一面则是极致的承载、包容与深入挖掘。</p>
-            </div>
-            <div class="border border-line rounded-xl bg-paper-deep p-[20px_22px]">
-              <div class="flex items-center gap-[7px] mb-[10px] font-sans"><span class="text-[21px] text-suit-red leading-none">♥</span><span class="text-gold text-sm">+</span><span class="text-[21px] text-ink leading-none">♠</span><span class="font-bold text-sm ml-[5px] text-ink whitespace-nowrap">红桃 + 黑桃</span></div>
-              <p class="text-[15.5px] text-ink-soft leading-[1.68]">初始的空白、初始的未偏向——像还没落笔的画板，等待被偏向；推到极致（十），便是 360 度任意偏向、永无止境的极化。</p>
-            </div>
-            <div class="border border-line rounded-xl bg-paper-deep p-[20px_22px]">
-              <div class="flex items-center gap-[7px] mb-[10px] font-sans"><span class="text-[21px] text-suit-red leading-none">♥</span><span class="text-gold text-sm">+</span><span class="text-[21px] text-suit-red leading-none">♦</span><span class="font-bold text-sm ml-[5px] text-ink whitespace-nowrap">红桃 + 方块</span></div>
-              <p class="text-[15.5px] text-ink-soft leading-[1.68]">创作进行时的状态：敞开心扉，让无尽想法在同一个平台上互动、流通；没有梅花，一切仍在等待被显化。</p>
-            </div>
-            <div class="border border-line rounded-xl bg-paper-deep p-[20px_22px]">
-              <div class="flex items-center gap-[7px] mb-[10px] font-sans"><span class="text-[21px] text-ink leading-none">♠</span><span class="text-gold text-sm">+</span><span class="text-[21px] text-suit-red leading-none">♦</span><span class="font-bold text-sm ml-[5px] text-ink whitespace-nowrap">黑桃 + 方块</span></div>
-              <p class="text-[15.5px] text-ink-soft leading-[1.68]">把造物安放、留存、持续维系——有平台、有入口，能量可以流经；但没有红桃注入，看似长存，其实在缓慢地生灰、发霉、消亡。</p>
-            </div>
-            <div class="border border-line rounded-xl bg-paper-deep p-[20px_22px]">
-              <div class="flex items-center gap-[7px] mb-[10px] font-sans"><span class="text-[21px] text-suit-red leading-none">♦</span><span class="text-gold text-sm">+</span><span class="text-[21px] text-ink leading-none">♣</span><span class="font-bold text-sm ml-[5px] text-ink whitespace-nowrap">方块 + 梅花</span></div>
-              <p class="text-[15.5px] text-ink-soft leading-[1.68]">一种初始的未塑造状态——像待用的原料、还没调成的颜料；一面未显化，一面已坍缩，是同一事物的两种视角。推到极致（十），则以无限为基底，任意衍生规则、创造与灵感。</p>
-            </div>
-            <div class="border border-[#d9a59c] rounded-xl bg-[#f8ece9] p-[20px_22px]">
-              <div class="flex items-center gap-[7px] mb-[10px] font-sans"><span class="text-[21px] text-suit-red leading-none">♥</span><span class="text-[21px] text-ink leading-none">♠</span><span class="text-[21px] text-ink leading-none">♣</span><span class="font-bold text-sm ml-[5px] text-suit-red whitespace-nowrap">缺方块</span></div>
-              <p class="text-[15.5px] text-ink-soft leading-[1.68]">整个世界乱套、无规则、卡死态——没有边界、大小、范围，所有东西混乱地堆叠卡在一起，固化、僵硬、顽固。</p>
-            </div>
-            <div class="border border-[#d9a59c] rounded-xl bg-[#f8ece9] p-[20px_22px]">
-              <div class="flex items-center gap-[7px] mb-[10px] font-sans"><span class="text-[21px] text-ink leading-none">♠</span><span class="text-[21px] text-suit-red leading-none">♦</span><span class="text-[21px] text-ink leading-none">♣</span><span class="font-bold text-sm ml-[5px] text-suit-red whitespace-nowrap">缺红桃</span></div>
-              <p class="text-[15.5px] text-ink-soft leading-[1.68]">没有生机、没有活力、没有进取：所有造物开始糜烂、消退，没有新的灵感与创生注入，宇宙走向死寂。</p>
-            </div>
-            <div class="border border-[#d9a59c] rounded-xl bg-[#f8ece9] p-[20px_22px]">
-              <div class="flex items-center gap-[7px] mb-[10px] font-sans"><span class="text-[21px] text-suit-red leading-none">♥</span><span class="text-[21px] text-suit-red leading-none">♦</span><span class="text-[21px] text-ink leading-none">♣</span><span class="font-bold text-sm ml-[5px] text-suit-red whitespace-nowrap">缺黑桃</span></div>
-              <p class="text-[15.5px] text-ink-soft leading-[1.68]">只会加、不知道减，一味向前而无法复盘、沉淀、巩固与凝聚：造物粗糙混乱，潜能无人向下挖掘，终至全面腐败。</p>
-            </div>
-            <div class="border border-[#d9a59c] rounded-xl bg-[#f8ece9] p-[20px_22px]">
-              <div class="flex items-center gap-[7px] mb-[10px] font-sans"><span class="text-[21px] text-suit-red leading-none">♥</span><span class="text-[21px] text-ink leading-none">♠</span><span class="text-[21px] text-suit-red leading-none">♦</span><span class="font-bold text-sm ml-[5px] text-suit-red whitespace-nowrap">缺梅花</span></div>
-              <p class="text-[15.5px] text-ink-soft leading-[1.68]">没有任何产物可以落地：全是抽象的概念、混沌的概率场，再丰富也只是未显化的状态，无法成形为实。</p>
-            </div>
+        <div class="art">
+          <p><span class="cap">花</span>色不是孤立的。两种、三种花色同时出现，会嵌套、依存、转化出新的状态。读每一组时，记得它也都带着自己的反面。</p>
+          <aside class="aside"><div class="pin">只收精选</div>体系里组合<em>无穷</em>，本站只收录精选，直观给出大致含义——不针对具体问题。未收录的，按语境自行解读。</aside>
+
+          <h3>按创造的先后看</h3>
+          <div class="flow">
+            <div class="cell"><b><span class="r">♥</span>♠</b>画板 / 想法</div>
+            <span class="op">+</span>
+            <div class="cell"><b><span class="r">♦</span>♣</b>颜料 / 原料</div>
+            <span class="op to">→</span>
+            <div class="cell"><b><span class="r">♥</span>♣</b>最先动手创造</div>
+            <span class="op to">→</span>
+            <div class="cell out"><b>宇宙的各种造物</b>由此衍生</div>
           </div>
 
-          <!-- 同花色相叠 -->
-          <h3 class="font-serif font-bold text-[22px] mt-[42px] mb-[6px]">同花色相叠</h3>
-          <p class="mb-[18px]">同一种花色遇上自己，除了极化，也可能把短处一并放大。两个或多个主花色相同的人配合在一起时，可能出现这样的情况——</p>
-          <ul class="list-none m-0 p-0 border-t border-line">
-            <li class="grid grid-cols-[112px_1fr] gap-[14px] py-[11px] border-b border-line items-baseline"><span class="font-sans text-[15px] font-bold"><span class="text-suit-red">♥</span> + <span class="text-suit-red">♥</span> <span class="text-ink">红桃</span></span><span class="text-[15.5px] leading-[1.6]">两份满腔热血一同好心办坏事：集体式的无知与愚蠢，却感觉良好，以至于腐败。</span></li>
-            <li class="grid grid-cols-[112px_1fr] gap-[14px] py-[11px] border-b border-line items-baseline"><span class="font-sans text-[15px] font-bold"><span class="text-ink">♠</span> + <span class="text-ink">♠</span> <span class="text-ink">黑桃</span></span><span class="text-[15.5px] leading-[1.6]">互相破坏、内斗、分裂、割裂，彼此产生负效能。</span></li>
-            <li class="grid grid-cols-[112px_1fr] gap-[14px] py-[11px] border-b border-line items-baseline"><span class="font-sans text-[15px] font-bold"><span class="text-suit-red">♦</span> + <span class="text-suit-red">♦</span> <span class="text-ink">方块</span></span><span class="text-[15.5px] leading-[1.6]">麻木、空虚、幻想，无动于衷、无所作为，洗脑、内耗。</span></li>
-            <li class="grid grid-cols-[112px_1fr] gap-[14px] py-[11px] border-b border-line items-baseline"><span class="font-sans text-[15px] font-bold"><span class="text-ink">♣</span> + <span class="text-ink">♣</span> <span class="text-ink">梅花</span></span><span class="text-[15.5px] leading-[1.6]">非常固化：惯性、僵硬、僵化。</span></li>
+          <h3>两色同现</h3>
+          <p>「极致」指推到十的样子，「缺」指没到场的花色留下的缺口。</p>
+          <div class="combos">
+            {PAIRS.map((p) => (
+              <div class="combo">
+                <h4><span class="g" set:html={suitText(p.syms.split("").join(" "))} />{p.tag}<small>{p.name}</small></h4>
+                <p>{p.text}</p>
+                {p.more && <dl class="kv"><dt>{p.more[0]}</dt><dd>{p.more[1]}</dd></dl>}
+              </div>
+            ))}
+          </div>
+
+          <h3>缺一色</h3>
+          <ul class="points wide">
+            {MISSING.map((m) => (
+              <li><b><span class="absent" aria-hidden="true">{["♥", "♠", "♦", "♣"].map((x) => <span class:list={[x === "♥" || x === "♦" ? "r" : "k", { gone: x === m.gone }]}>{x}</span>)}</span><br />{m.name}</b><span><strong>{m.lead}。</strong>{m.text}</span></li>
+            ))}
+          </ul>
+
+          <h3>同花色相叠</h3>
+          <p>同一种花色遇上自己，除了极化，也可能把短处一并放大。两个或多个主花色相同的人配合在一起时，可能出现这样的情况：</p>
+          <ul class="points">
+            <li><b><span class="r">♥</span> + <span class="r">♥</span> 红桃</b><span><strong>好心办坏事。</strong>两份满腔热血凑成集体式的无知与愚蠢，却感觉良好，以至于腐败。</span></li>
+            <li><b>♠ + ♠ 黑桃</b><span><strong>内斗。</strong>互相破坏、分裂、割裂，彼此产生负效能。</span></li>
+            <li><b><span class="r">♦</span> + <span class="r">♦</span> 方块</b><span><strong>空转。</strong>麻木、空虚、幻想，无动于衷、无所作为，洗脑、内耗。</span></li>
+            <li><b>♣ + ♣ 梅花</b><span><strong>非常固化。</strong>惯性、僵硬、僵化。</span></li>
           </ul>
         </div>
       </section>
@@ -227,71 +335,85 @@ import ReadingProgress from "../components/ReadingProgress.astro";
             <div class="font-sans text-sm text-ink-faint mt-[6px] tracking-[0.04em] font-medium">十三层落差</div>
           </div>
         </div>
-        <div class="text-ink-soft">
-          <aside class="aside"><div class="pin">读法</div><div class="body"><em>3–9</em> 才是人类的发展层级；1、2 是起始意识，10 是非人类的圆满层级，J/Q/K 与大小王属另一层面。7 是十三层的中间牌，领悟「落差」之处。</div></aside>
-          <p class="mb-5"><span class="float-left font-serif font-black text-gold text-[70px] leading-[0.72] pt-[7px] pr-[14px]">数</span>字给牌定下「在第几层」。从 A 到 K，是一道十三层的落差。人类真正活动的区间是 <strong class="text-ink font-bold">3 到 9</strong>；往下是起始的意识，往上是超脱人类的圆满与权位。</p>
+        <div class="art">
+          <p><span class="cap">数</span>字给牌定下「在第几层」。从 A 到 K，是一道十三层的落差。人类真正活动的区间是 <strong>3 到 9</strong>；往下是起始的意识，往上是超脱人类的圆满与权位。</p>
 
-          <!-- 数字表 -->
-          <div class="mt-[6px]">
-            <div class="mb-6"><div class="font-sans text-xs font-bold tracking-[0.12em] uppercase text-gold mb-2 flex items-center gap-[10px]">起始意识<span class="flex-1 h-px bg-line" /></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] border-b border-line items-baseline"><span class="font-serif font-black text-[25px] text-ink text-center leading-none">A<small class="block font-sans text-[10.5px] font-medium text-ink-faint tracking-[0.05em] mt-[3px]">尖 · 1</small></span><span class="text-[16.5px] text-ink-soft leading-[1.62]"><b class="text-ink font-bold">起初意识</b>、最起始、单点；阳 / 男。对应 K 的初始低百分比态。也可是聚合为一的单点——像分形，不同分辨率下特点不同；比喻为人体的脊柱。A 可从植物的特点去理解，2 可从动物的特点去理解；一二号如同生命创生的过程，孕育出丰富多彩的物种、生命与互动。</span></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] items-baseline"><span class="font-serif font-black text-[25px] text-ink text-center leading-none">2</span><span class="text-[16.5px] text-ink-soft leading-[1.62]"><b class="text-ink font-bold">互动</b>；阴 / 女。对应 Q 的初始态。更近动物的生存层面；比喻为眼睛——关乎互动、看待与渲染。2 号的组合多是象征，不专指人类，也含动物、植物与一切造物。</span></div>
-            </div>
-            <div class="mb-6"><div class="font-sans text-xs font-bold tracking-[0.12em] uppercase text-gold mb-2 flex items-center gap-[10px]">人类层级 3–9<span class="flex-1 h-px bg-line" /></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] border-b border-line items-baseline"><span class="font-serif font-black text-[25px] text-suit-red text-center leading-none">3</span><span class="text-[16.5px] text-ink-soft leading-[1.62]">开始复合叠加，<b class="text-ink font-bold">最基本的人类</b>，多种面相显现。比喻为喉咙——表达、变化、多样、创造、呈现。</span></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] border-b border-line items-baseline"><span class="font-serif font-black text-[25px] text-suit-red text-center leading-none">4</span><span class="text-[16.5px] text-ink-soft leading-[1.62]">经历、思考、思想进化后的人类，各有不同经历与感受。</span></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] border-b border-line items-baseline"><span class="font-serif font-black text-[25px] text-suit-red text-center leading-none">5</span><span class="text-[16.5px] text-ink-soft leading-[1.62]">三四号中的<b class="text-ink font-bold">佼佼者</b>，专业技能 / 特质突出。</span></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] border-b border-line items-baseline"><span class="font-serif font-black text-[25px] text-suit-red text-center leading-none">6</span><span class="text-[16.5px] text-ink-soft leading-[1.62]"><b class="text-ink font-bold">博学渊博、广识智慧</b>，向万物学习，开始接纳并朝向超脱自我。</span></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] border-b border-line items-baseline"><span class="font-serif font-black text-[25px] text-suit-red text-center leading-none">7</span><span class="text-[16.5px] text-ink-soft leading-[1.62]"><b class="text-ink font-bold">通达世间万物、领悟「落差」</b>；十三层的中间牌，更进一步超脱自我。</span></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] border-b border-line items-baseline"><span class="font-serif font-black text-[25px] text-suit-red text-center leading-none">8</span><span class="text-[16.5px] text-ink-soft leading-[1.62]">无人格 / 无定义 / 无态，理解并设计规则机制；<b class="text-ink font-bold">变牌（癞子）</b>，可替代或演变成其他牌。</span></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] items-baseline"><span class="font-serif font-black text-[25px] text-suit-red text-center leading-none">9</span><span class="text-[16.5px] text-ink-soft leading-[1.62]"><b class="text-ink font-bold">不可直接描述</b>，层面碾压、强度无上限；也可象征特定框架内最强的作品 / 产物。</span></div>
-            </div>
-            <div class="mb-6"><div class="font-sans text-xs font-bold tracking-[0.12em] uppercase text-gold mb-2 flex items-center gap-[10px]">圆满<span class="flex-1 h-px bg-line" /></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] items-baseline"><span class="font-serif font-black text-[25px] text-ink text-center leading-none">10</span><span class="text-[16.5px] text-ink-soft leading-[1.62]"><b class="text-ink font-bold">圆满 / 极致</b>，非人类层级，理论上达不到；四花色的十本身动态、不断循环；「圆满即不圆满」。</span></div>
-            </div>
-            <div class="mb-6"><div class="font-sans text-xs font-bold tracking-[0.12em] uppercase text-gold mb-2 flex items-center gap-[10px]">权位<span class="flex-1 h-px bg-line" /></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] border-b border-line items-baseline"><span class="font-serif font-black text-[25px] text-ink text-center leading-none">J<small class="block font-sans text-[10.5px] font-medium text-ink-faint tracking-[0.05em] mt-[3px]">勾</small></span><span class="text-[16.5px] text-ink-soft leading-[1.62]"><b class="text-ink font-bold">官位</b>，自主意识的权力与意志；亦可指上位者或难以抗衡的事物，官与命令即决策、抉择，深一层关乎决定生死，时位不同于「5 对 3」或 7 号落差牌。</span></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] border-b border-line items-baseline"><span class="font-serif font-black text-[25px] text-ink text-center leading-none">Q</span><span class="text-[16.5px] text-ink-soft leading-[1.62]"><b class="text-ink font-bold">女王</b>，阴性面向的极致意志。</span></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] items-baseline"><span class="font-serif font-black text-[25px] text-ink text-center leading-none">K</span><span class="text-[16.5px] text-ink-soft leading-[1.62]"><b class="text-ink font-bold">国王</b>，阳性面向的极致意志。</span></div>
-            </div>
-            <div><div class="font-sans text-xs font-bold tracking-[0.12em] uppercase text-gold mb-2 flex items-center gap-[10px]">混沌与有序<span class="flex-1 h-px bg-line" /></div>
-              <div class="grid grid-cols-[74px_1fr] gap-[18px] py-[11px] items-baseline"><span class="font-serif font-black text-[25px] text-ink text-center leading-none">★<small class="block font-sans text-[10.5px] font-medium text-ink-faint tracking-[0.05em] mt-[3px]">大 / 小王</small></span><span class="text-[16.5px] text-ink-soft leading-[1.62]"><b class="text-ink font-bold">混沌与有序</b>，初始阴阳一体；既是创始起点，又是圆融归零。</span></div>
-            </div>
-          </div>
+          <figure class="stairs">
+            <ol>
+              {STAIRS.map((n, i) => (
+                <li class:list={[{ human: i >= 2 && i <= 8, mid: n === "7" }]} style={`--i:${i}`}>{n === "7" && <small>中间牌</small>}{n}</li>
+              ))}
+            </ol>
+            <div class="zones" aria-hidden="true"><span class="col-span-2">起始意识</span><span class="col-span-7">人类的发展层级</span><span>圆满</span><span class="col-span-3">权位</span></div>
+            <figcaption>7 居十三层正中，是领悟「落差」之处。10 是非人类的圆满层级；J / Q / K 与大小王（★）属另一层面。</figcaption>
+          </figure>
 
-          <!-- 人类的发展 3→9 -->
-          <h3 class="font-serif font-bold text-[22px] mt-[42px] mb-[6px]">人类的发展 · 3 → 9</h3>
-          <p class="mb-[18px]">3 到 9，是一条由浅入深的进化线。每往上一阶，都把前面所有的花色牌一并补强——并非数值变大，而是层面跃迁。算上 A（植物）与 2（动物），便是意识发展的九大阶，每一阶又可再分初、中、高阶。</p>
-          <ol class="list-none m-0 p-0 border-t border-line">
-            <li class="grid grid-cols-[30px_1fr] gap-[14px] py-[12px] border-b border-line items-baseline"><span class="font-serif font-black text-[22px] text-suit-red leading-none">3</span><span class="text-[16px] leading-[1.62]"><b class="text-ink font-bold">基础复合</b>——意识开始复合叠加，多种面相初现，善恶未分。抛开人类，任何基础事物也有这四类面相；何为「基础」，取决于你选的分辨率与定义。</span></li>
-            <li class="grid grid-cols-[30px_1fr] gap-[14px] py-[12px] border-b border-line items-baseline"><span class="font-serif font-black text-[22px] text-suit-red leading-none">4</span><span class="text-[16px] leading-[1.62]"><b class="text-ink font-bold">生出「心」</b>——经历、思考、感受，长出自主的想法与内心。</span></li>
-            <li class="grid grid-cols-[30px_1fr] gap-[14px] py-[12px] border-b border-line items-baseline"><span class="font-serif font-black text-[22px] text-suit-red leading-none">5</span><span class="text-[16px] leading-[1.62]"><b class="text-ink font-bold">佼佼者</b>——某一专长、技能或特质突出，成为三四号中的优异者；在相对时位里可对应父母对孩子、老师对学生、医生对病人、主管对员工，也可代表律师、教师等专业人士。</span></li>
-            <li class="grid grid-cols-[30px_1fr] gap-[14px] py-[12px] border-b border-line items-baseline"><span class="font-serif font-black text-[22px] text-suit-red leading-none">6</span><span class="text-[16px] leading-[1.62]"><b class="text-ink font-bold">跳出自我</b>——向万物学习，博学广识，开始超脱个体。<em class="text-suit-red not-italic">「虚学」的上限到 5 号为止；6 号是转向实学的跳板，</em>也是最常见的瓶颈，大量意识体停留在此。</span></li>
-            <li class="grid grid-cols-[30px_1fr] gap-[14px] py-[12px] border-b border-line items-baseline"><span class="font-serif font-black text-[22px] text-suit-red leading-none">7</span><span class="text-[16px] leading-[1.62]"><b class="text-ink font-bold">领悟落差</b>——以差异与复合态运作，统筹各种落差；十三层的中间牌。</span></li>
-            <li class="grid grid-cols-[30px_1fr] gap-[14px] py-[12px] border-b border-line items-baseline"><span class="font-serif font-black text-[22px] text-suit-red leading-none">8</span><span class="text-[16px] leading-[1.62]"><b class="text-ink font-bold">超越规则</b>——理解并设计、解构框架与体系；占卜中的变牌（癞子），须四色俱全。</span></li>
-            <li class="grid grid-cols-[30px_1fr] gap-[14px] py-[12px] items-baseline"><span class="font-serif font-black text-[22px] text-suit-red leading-none">9</span><span class="text-[16px] leading-[1.62]"><b class="text-ink font-bold">不可描述</b>——层面碾压、强度无上限，非此层级无法窥探。</span></li>
-          </ol>
+          {LAYERS.map((g) => (
+            <>
+              <h3 class="band">{g.group}</h3>
+              {g.intro && <p>{g.intro}</p>}
+              <ol class="layers">
+                {g.items.map((x) => (
+                  <li class:list={[{ human: g.human }]}>
+                    <div class="n">{x.n}{x.sub && <small>{x.sub}</small>}</div>
+                    <div>
+                      <h4>{x.name}</h4>
+                      <p>{x.text}</p>
+                      {x.kv && <dl class:list={["kv", { duo: x.kv.length === 4 }]}>{x.kv.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              {g.group === "起始意识" && <p>一二号如同生命创生的过程，孕育出丰富多彩的物种、生命与互动。</p>}
+            </>
+          ))}
 
-          <aside class="aside mt-[30px]"><div class="pin">同一存在，置入不同场域</div><div class="body">阶段号也是相对的：同一个体<em>置入人群</em>显出 3–5 号、<em>置入自然万物</em>显出 6 号、<em>置入法则体系</em>显出 7 号、<em>置入造物之源</em>显出 8 号——因被放进不同场域，而呈现不同阶段。</div></aside>
+          <h3>同一存在，置入不同场域</h3>
+          <p>阶段号也是相对的：同一个体被放进不同场域，就呈现不同阶段。</p>
+          <table class="tbl even">
+            <thead><tr><th>置入人群</th><th>置入自然万物</th><th>置入法则体系</th><th>置入造物之源</th></tr></thead>
+            <tbody><tr><td><strong>3–5 号</strong></td><td><strong>6 号</strong></td><td><strong>7 号</strong></td><td><strong>8 号</strong></td></tr></tbody>
+          </table>
 
-          <!-- 缺一色的影响随阶而变 -->
-          <aside class="aside"><div class="pin">缺一色，逐阶不同</div><div class="body">同样缺一色，落在不同阶上意思并不相同。<em>缺 ♠</em>：对 3 号影响不大，越往后越大，5 号已见负效能，6 号便升不到 7 号。<em>缺 ♥</em>：对 3 号影响很大，4 号也不容忽视，5 号反而被激发出潜能。<em>缺 ♣</em>：3 号是直接的无知，4 号假装不知或否认，5 号心里有数，6 号视虚为实，7 号则根本无法构成。<em>缺 ♦</em>：3 号无视规则，4 号反而很守规则，5 号利用规则，6 号自有一套内心的规则。到 7 号只能「少」不能「缺」，到 8 号必须四色俱全。</div></aside>
+          <h3>缺一色，逐阶不同</h3>
+          <p>同样缺一色，落在不同阶上意思并不相同。竖着看一列，就是同一种缺失随阶变化。</p>
+          <table class="tbl matrix">
+            <thead><tr><th>阶</th><th>缺 ♠</th><th>缺 <span class="r">♥</span></th><th>缺 ♣</th><th>缺 <span class="r">♦</span></th></tr></thead>
+            <tbody>
+              <tr><th>3</th><td>影响不大</td><td class="bad">影响很大</td><td class="bad">直接的无知</td><td class="bad">无视规则</td></tr>
+              <tr><th>4</th><td>越往后影响越大</td><td class="bad">也不容忽视</td><td>假装不知，或否认</td><td class="good">反而很守规则</td></tr>
+              <tr><th>5</th><td class="bad">已见负效能</td><td class="good">反而被激发出潜能</td><td>心里有数</td><td>利用规则</td></tr>
+              <tr><th>6</th><td class="bad">升不到 7 号</td><td>—</td><td class="bad">视虚为实</td><td>自有一套内心的规则</td></tr>
+              <tr><th>7</th><td colspan="4" class="all">只能「少」，不能「缺」；缺 <span class="k">♣</span> 则根本无法构成</td></tr>
+              <tr><th>8</th><td colspan="4" class="all">必须四色俱全</td></tr>
+            </tbody>
+          </table>
 
-          <!-- 低看不见高 -->
-          <aside class="aside"><div class="pin">低看不见高</div><div class="body">视野只能向下看清：2 号最多看到 3 号；3、4 号最多看到 5 号；5 号求进取才看得见 6 号；要看见 7 号，须先到 6 号；6 号最多看到 7 号；7 号看得见 8 号，8 号却看不见 9 号——<em>只有 9 号才能看见 9 号</em>，而且看见也不代表理解。低阶看高阶，往往会把对方<em>渲染</em>成自己理解的样子：3 号看 6 到 9 号，都会当成 3、4、5 号。这与霍金斯能量层级中「低层级看不见高层级」同理。</div></aside>
+          <h3>低看不见高</h3>
+          <p>视野只能向下看清。红点是自己所在的阶，色带是看得见的范围。</p>
+          <ul class="sight">
+            <li class="axis" aria-hidden="true"><b></b>{[2, 3, 4, 5, 6, 7, 8, 9].map((n) => <span>{n}</span>)}</li>
+            {SIGHT.map((v) => (
+              <li><b>{v.who}</b>{[2, 3, 4, 5, 6, 7, 8, 9].map((n) => <span class:list={["see", { yes: n <= v.to, maybe: n === v.maybe, self: v.self.includes(n) }]} aria-hidden="true" />)}<span class="say">{v.say}</span></li>
+            ))}
+          </ul>
+          <ul class="points">
+            <li><b>看见不等于理解</b><span>9 号之间能看见彼此，也不代表就理解了。</span></li>
+            <li><b>低阶会「渲染」高阶</b><span>低阶看高阶，往往把对方当成自己理解的样子：3 号看 6 到 9 号，都会当成 3、4、5 号。</span></li>
+            <li><b>同一个道理</b><span>这与霍金斯能量层级中「低层级看不见高层级」同理。</span></li>
+          </ul>
 
-          <p class="mt-[24px]">最后记住：牌没有<strong class="text-ink font-bold">实际的大小</strong>。这是占卜，不是打牌——A 可以大于 K，2 又可以大于 A，3 还能大于 2（犹如百姓大于国王）；J / Q / K 是体系框架里的<strong class="text-ink font-bold">权位</strong>，而非靠修炼得到的人类层级。当上国王的人，修为仍在 3–9 之间。</p>
+          <h3>牌没有实际的大小</h3>
+          <p>这是占卜，不是打牌。</p>
+          <ul class="points">
+            <li><b>大小可以颠倒</b><span>A 可以大于 K，2 又可以大于 A，3 还能大于 2——犹如百姓大于国王。</span></li>
+            <li><b>权位不是修为</b><span>J / Q / K 是体系框架里的权位，而非靠修炼得到的人类层级。当上国王的人，修为仍在 3–9 之间。</span></li>
+          </ul>
 
-          <!-- 十 · 圆满的两两组合 -->
-          <h3 class="font-serif font-bold text-[22px] mt-[42px] mb-[6px]">十 · 圆满的两两组合</h3>
-          <p class="mb-[18px]">四张十齐备才算圆满；两两相组，则各自呈现一种「极致 / 无限化」的运作。</p>
-          <ul class="list-none m-0 p-0 border-t border-line">
-            <li class="grid grid-cols-[112px_1fr] gap-[14px] py-[11px] border-b border-line items-baseline"><span class="font-sans text-[15px] font-bold"><span class="text-suit-red">♥</span>10 + <span class="text-ink">♠</span>10</span><span class="text-[15.5px] leading-[1.6]">偏向的极致：可正可负、360 度任意偏向，随意极化到不同程度。</span></li>
-            <li class="grid grid-cols-[112px_1fr] gap-[14px] py-[11px] border-b border-line items-baseline"><span class="font-sans text-[15px] font-bold"><span class="text-suit-red">♦</span>10 + <span class="text-ink">♣</span>10</span><span class="text-[15.5px] leading-[1.6]">以无限为基底：任意无限化的规则、创造、灵感与衍生拓展。</span></li>
-            <li class="grid grid-cols-[112px_1fr] gap-[14px] py-[11px] border-b border-line items-baseline"><span class="font-sans text-[15px] font-bold"><span class="text-suit-red">♥</span>10 + <span class="text-ink">♣</span>10</span><span class="text-[15.5px] leading-[1.6]">造物的极致：创造、行动、开创、分享、奉献、发散、创新、灵感、向前、进取皆推到极致，永无止境。</span></li>
-            <li class="grid grid-cols-[112px_1fr] gap-[14px] py-[11px] border-b border-line items-baseline"><span class="font-sans text-[15px] font-bold"><span class="text-ink">♠</span>10 + <span class="text-ink">♣</span>10</span><span class="text-[15.5px] leading-[1.6]">极致的保守与摧毁：隐藏、退缩、破坏、扭曲、分割；也是极致的承载、包容、容纳、理解、领悟、潜能与深入挖掘。</span></li>
-            <li class="grid grid-cols-[112px_1fr] gap-[14px] py-[11px] border-b border-line items-baseline"><span class="font-sans text-[15px] font-bold"><span class="text-suit-red">♦</span>10 + <span class="text-ink">♠</span>10</span><span class="text-[15.5px] leading-[1.6]">极致的吸收：吞噬、消减、构思、灵感、压缩、聚合、整合、梳理、臣服、层次、差别、想法、控制、打破——既无规则约束，也是规则与约束。</span></li>
-            <li class="grid grid-cols-[112px_1fr] gap-[14px] py-[11px] items-baseline"><span class="font-sans text-[15px] font-bold"><span class="text-suit-red">♥</span>10 + <span class="text-suit-red">♦</span>10</span><span class="text-[15.5px] leading-[1.6]">极致无尽的力量与能量支撑：永恒、注入、照亮、服务、共享，可无约束地用于创造与维持。</span></li>
+          <h3>十 · 圆满的两两组合</h3>
+          <p>四张十齐备才算圆满；两两相组，则各自呈现一种「极致 / 无限化」的运作。</p>
+          <ul class="points">
+            {TENS.map(([pair, lead, text]) => <li><b set:html={suitText(pair)} /><span><strong>{lead}。</strong>{text}</span></li>)}
           </ul>
         </div>
       </section>
@@ -307,36 +429,47 @@ import ReadingProgress from "../components/ReadingProgress.astro";
             <div class="font-sans text-sm text-ink-faint mt-[6px] tracking-[0.04em] font-medium">花色面 × 数字面 → 合成</div>
           </div>
         </div>
-        <div class="text-ink-soft">
-          <aside class="aside"><div class="pin">三步走</div><div class="body">① 读<em>花色面</em>（心之所向）② 读<em>数字面</em>（第几层）③ 两者相乘，得到这张牌的合成含义——再用语境决定显义或隐义。</div></aside>
-          <p class="mb-5"><span class="float-left font-serif font-black text-gold text-[70px] leading-[0.72] pt-[7px] pr-[14px]">解</span>一张牌，先把它拆成两重：<strong class="text-ink font-bold">花色面</strong>继承花色的性格，<strong class="text-ink font-bold">数字面</strong>继承层次的含义。两者相乘，就是这张牌的合成。多张牌同现时，若命中精选组合，便读组合的含义；未收录，则按语境自行解读。</p>
-          <aside class="aside"><div class="pin">互不统属</div><div class="body">花色与数字<em>互不统属</em>：花色是「心往何处」，数字是「在第几层」。两者相乘，才是这张牌。</div></aside>
-          <p class="mb-5">别忘了叠加态：得到合成含义后，还要问一句「此刻偏向显义还是隐义」。同一张牌，优势与劣势是同一份特质的两面。下面用红桃三走一遍。</p>
-          <div class="grid grid-cols-1 md:grid-cols-[150px_1fr] gap-[30px] items-center bg-paper-deep border border-line rounded-2xl p-[26px_30px] relative">
+        <div class="art">
+          <p><span class="cap">解</span>一张牌，先拆成花色与数字两重，再相乘，最后放回语境里。花色与数字<strong>互不统属</strong>：花色是「心往何处」，数字是「在第几层」，两者相乘，才是这张牌。下面用红桃三走一遍。</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-[150px_1fr] gap-[30px] items-center bg-paper-deep border border-line rounded-2xl p-[26px_30px]">
             <img loading="lazy" src="/cards_svg/hearts_3.svg" alt="红桃三" class="w-[150px] block rounded-lg shadow-[0_12px_26px_-12px_rgba(43,39,34,0.55)] bg-white aspect-[238/333]" />
             <div>
-              <h4 class="font-serif font-bold text-[22px] mb-2 flex items-baseline gap-[10px]">红桃三 <span class="text-suit-red text-[17px]">♥3</span></h4>
-              <p class="mb-[10px] text-base text-ink-soft leading-[1.66]"><strong class="text-ink">花色面 ·</strong> 红桃（阳·心之动）——积极、爱心、勇敢、生命力。</p>
-              <p class="mb-[10px] text-base text-ink-soft leading-[1.66]"><strong class="text-ink">数字面 ·</strong> 3 号（人类基础复合层级）——最基本的人类，开始叠加多种面相。</p>
-              <p class="mb-[10px] text-base text-ink-soft leading-[1.66]"><strong class="text-ink">合成 ·</strong> 一个充满爱心、积极勇敢的基础人类。优势是爱心积极勇敢；换个语境，劣势也是爱心积极勇敢。</p>
-              <a href="/cards/hearts_3" class="inline-flex items-center gap-[7px] font-sans text-[13.5px] font-bold text-ink bg-coral/15 border border-coral/30 px-4 py-2 rounded-[30px] mt-1 hover:bg-coral hover:text-white transition-colors">翻开红桃三单卡页 →</a>
+              <ol class="steps example">
+                <li><span class="n">①</span><b class="t">花色面</b><div class="d"><p>继承花色的性格。</p><p class="text-ink">红桃（阳 · 心之动）：积极、爱心、勇敢、生命力。</p></div></li>
+                <li><span class="n">②</span><b class="t">数字面</b><div class="d"><p>继承层次的含义。</p><p class="text-ink">3 号（人类基础复合层级）：最基本的人类，开始叠加多种面相。</p></div></li>
+                <li><span class="n">③</span><b class="t">合成</b><div class="d"><p>两者相乘。</p><p class="text-ink">一个充满爱心、积极勇敢的基础人类。</p></div></li>
+                <li><span class="n">④</span><b class="t">问叠加态</b><div class="d"><p>此刻偏向显义，还是隐义？</p><p class="text-ink">优势是爱心积极勇敢；换个语境，劣势也是爱心积极勇敢——同一份特质的两面。</p></div></li>
+              </ol>
+              <a href="/cards/hearts_3" class="act mt-5">翻开红桃三单卡页 →</a>
             </div>
           </div>
 
-          <!-- 看牌阵 · 先整体再细部 -->
-          <h3 class="font-serif font-bold text-[22px] mt-[42px] mb-[6px]">看牌阵 · 先整体，再细部</h3>
-          <p class="mb-[18px]">抽出多张牌时，别急着逐张解——先看整体，再拆细部。解牌也可以这样一层层递进。</p>
-          <ol class="list-none m-0 p-0 border-t border-line">
-            <li class="grid grid-cols-[34px_1fr] gap-[12px] py-[12px] border-b border-line items-baseline"><span class="font-serif font-black text-[20px] text-gold leading-none">①</span><span class="text-[16px] leading-[1.62]"><b class="text-ink font-bold">整体</b>——先看花色构成、数字排序，是否构成顺子或主要牌组。如「红桃 A · 红桃十 · 红桃 K」是一条全红桃顺子，要作整体式看待，而非三张孤牌。</span></li>
-            <li class="grid grid-cols-[34px_1fr] gap-[12px] py-[12px] border-b border-line items-baseline"><span class="font-serif font-black text-[20px] text-gold leading-none">②</span><span class="text-[16px] leading-[1.62]"><b class="text-ink font-bold">主牌与隐藏牌</b>——分清主次与先后位置，看看是否有隐藏牌、框架牌或变牌。每次只抽三张，所以有时隐藏牌很明显，有时则不分主牌与隐藏牌。</span></li>
-            <li class="grid grid-cols-[34px_1fr] gap-[12px] py-[12px] border-b border-line items-baseline"><span class="font-serif font-black text-[20px] text-gold leading-none">③</span><span class="text-[16px] leading-[1.62]"><b class="text-ink font-bold">牌组</b>——再看两两、三三牌组与对照牌组（如 黑桃 Q + 红桃 2 + 梅花 Q；红桃 3 + 方块 5 + 黑桃 J；红桃 3 + 方块 7 + 红桃 6），每一处都可成为解牌切入点。</span></li>
-            <li class="grid grid-cols-[34px_1fr] gap-[12px] py-[12px] items-baseline"><span class="font-serif font-black text-[20px] text-gold leading-none">④</span><span class="text-[16px] leading-[1.62]"><b class="text-ink font-bold">叠加态</b>——最后对每张牌问一句「此刻偏显义还是隐义」。</span></li>
+          <h3>看牌阵：先整体，再细部</h3>
+          <p>抽出多张牌时，别急着逐张解。先看整体，再拆细部，一层层递进；若命中精选组合，便读组合的含义，未收录则按语境自行解读。</p>
+          <ol class="steps">
+            <li><span class="n">①</span><b class="t">整体</b><div class="d"><p>看花色构成、数字排序，是否构成顺子或主要牌组。</p><p class="eg"><span class="tiles"><Tile card="♥A" /><Tile card="♥10" /><Tile card="♥K" /></span><span>一条全红桃顺子，要作整体式看待，而非三张孤牌。</span></p></div></li>
+            <li><span class="n">②</span><b class="t">主牌与隐藏牌</b><div class="d"><p>分清主次与先后位置，看看是否有隐藏牌、框架牌或变牌。</p><p>每次只抽三张，所以有时隐藏牌很明显，有时则不分主牌与隐藏牌。</p></div></li>
+            <li><span class="n">③</span><b class="t">牌组</b><div class="d"><p>再看两两、三三牌组与对照牌组，每一处都可成为解牌切入点。例如：</p><p class="eg"><span class="tiles"><Tile card="♠Q" /><Tile card="♥2" /><Tile card="♣Q" /></span><span class="tiles"><Tile card="♥3" /><Tile card="♦5" /><Tile card="♠J" /></span><span class="tiles"><Tile card="♥3" /><Tile card="♦7" /><Tile card="♥6" /></span></p></div></li>
+            <li><span class="n">④</span><b class="t">叠加态</b><div class="d"><p>最后对每张牌问一句「此刻偏显义还是隐义」。</p></div></li>
           </ol>
-          <div class="mt-[24px]">
-            <a href="/reading" class="inline-flex items-center gap-[7px] font-sans text-[13.5px] font-bold text-ink bg-coral/15 border border-coral/30 px-4 py-2 rounded-[30px] hover:bg-coral hover:text-white transition-colors">放进三张牌，照着解一遍 →</a>
-          </div>
-          <aside class="aside mt-[28px]"><div class="pin">有，也可以是没有</div><div class="body">同一张牌既能代表「有」，也能代表「没有」。<em>♣5</em> 可以是拥有专业技能，也可以是技能欠缺；<em>♥4</em> 可以是积极勇敢，也可以是缺乏积极勇敢；<em>♠4</em> 不总是自私谋利，也可以只是调皮、自由、捣蛋，可以是耐心沉稳，也可以是不够耐心沉稳；<em>♥10</em> 抽出来往往不是「已经圆满」，而是还不圆满、需要朝向圆满。勇敢与胆小本是一体，胆小不一定藏在 ♠ 里，也可以藏在 ♥ 里。</div></aside>
-          <aside class="aside"><div class="pin">没有标准答案</div><div class="body">每张牌都要<em>相对着看</em>才有位置。牌面出现 7，不一定就是 7；出现 5，也不一定就是 5——三张牌要合起来看它们之间的落差，牌里没有 7、6、5 时，落差又是另一回事。换一种分辨率、视角与方向，就能解出不同的内容，所以要多练习、多解牌。</div></aside>
+          <div><a href="/reading" class="act">放进三张牌，照着解一遍 →</a></div>
+
+          <h3>有，也可以是没有</h3>
+          <p>同一张牌既能代表「有」，也能代表「没有」。</p>
+          <table class="tbl even">
+            <thead><tr><th style="width:18%">牌</th><th>可以是</th><th>也可以是</th></tr></thead>
+            <tbody>
+              <tr><th>♣5</th><td>拥有专业技能</td><td>技能欠缺</td></tr>
+              <tr><th><span class="r">♥</span>4</th><td>积极勇敢</td><td>缺乏积极勇敢</td></tr>
+              <tr><th rowspan="2">♠4</th><td>自私谋利</td><td>只是调皮、自由、捣蛋</td></tr>
+              <tr><td>耐心沉稳</td><td>不够耐心沉稳</td></tr>
+              <tr><th><span class="r">♥</span>10</th><td>已经圆满</td><td>还不圆满、需要朝向圆满——抽出来往往是这一面</td></tr>
+            </tbody>
+          </table>
+          <p>勇敢与胆小本是一体：胆小不一定藏在 <span class="k">♠</span> 里，也可以藏在 <span class="r">♥</span> 里。</p>
+
+          <aside class="aside"><div class="pin">没有标准答案</div>每张牌都要<em>相对着看</em>才有位置。牌面出现 7，不一定就是 7；出现 5，也不一定就是 5——三张牌要合起来看它们之间的落差，牌里没有 7、6、5 时，落差又是另一回事。换一种分辨率、视角与方向，就能解出不同的内容，所以要多练习、多解牌。</aside>
         </div>
       </section>
     </div>
@@ -368,56 +501,30 @@ import ReadingProgress from "../components/ReadingProgress.astro";
     color: #D97757;
   }
 
-  /* aside 旁注 */
-  .aside {
-    margin: 0 0 24px;
-    background: #fbf2e6;
-    border: 1px solid #d8ccb6;
-    border-radius: 10px;
-    padding: 15px 17px;
-    font-family: var(--font-sans);
+  /* 四张 A:整张牌是链接,点开由 BaseLayout 的飞牌转场接到单卡页 */
+  .card-link {
+    display: block;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 6px 16px -8px rgba(43, 39, 34, 0.5);
+    transition: transform 0.2s, box-shadow 0.2s;
   }
-  /* 紧跟在列表后的旁注:与列表底线拉开距离 */
-  :is(ol, ul) + .aside { margin-top: 28px; }
-  .aside .pin {
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #D97757;
-    font-weight: 700;
-    margin-bottom: 7px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
+  .card-link:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 22px -10px rgba(43, 39, 34, 0.55);
   }
-  .aside .pin::before {
-    content: "❧";
-    font-family: var(--font-serif);
-    font-size: 15px;
+  @media (hover: none) {
+    .card-link:active { transform: scale(0.97); transition-duration: 0.09s; }
   }
-  .aside .body {
-    font-size: 13.5px;
-    line-height: 1.65;
-    color: #5b5246;
-    border-left: 2px solid #B8893A;
-    padding: 2px 0 2px 15px;
-    font-style: italic;
-  }
-  .aside .body em {
-    color: #A3372B;
-    font-style: italic;
-    font-weight: 500;
-  }
-  @media (max-width: 980px) {
-    .aside {
-      float: none;
-      width: auto;
-      margin: 18px 0 24px;
-      background: #fbf2e6;
-      border: 1px solid #d8ccb6;
-      border-radius: 10px;
-      padding: 15px 17px;
-    }
-    .aside .body { border-left-width: 3px; }
+
+  /* 红桃三示例:排在面板里,名目列收窄 */
+  .steps.example { border-top: 0; }
+  .steps.example > li { grid-template-columns: 26px 84px minmax(0, 1fr); padding: 11px 0; }
+  .steps.example .d > * + * { margin-top: 1px; }
+  /* 步骤里的举例:小牌面与说明同一行 */
+  .eg { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; }
+  @media (max-width: 767.98px) {
+    .steps.example > li { grid-template-columns: 26px minmax(0, 1fr); }
   }
 </style>

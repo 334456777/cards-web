@@ -1,0 +1,217 @@
+/* ════════ 长文页(教程、占卜守则)共用的正文排版 ════════
+   每一种结构对应一种信息:对照用 .tbl,要点用 .points,名目与说明用 .kv,推演用 .flow,步骤用 .steps,逐层用 .layers。
+   正文块的间距只由 .art > * + * 给出,块自身不写外边距,相邻两块因此不会贴在一起。
+   本文件不在任何 @layer 里,会盖过 Tailwind 工具类:这些结构上不要再用工具类改间距。 */
+
+.art { color: var(--color-ink-soft); }
+.art > * + * { margin-top: 26px; }
+.art > h3 { margin-top: 52px; font-family: var(--font-serif); font-size: 23px; font-weight: 700; line-height: 1.4; color: var(--color-ink); }
+.art > h3:first-child { margin-top: 0; }
+.art > h3 + * { margin-top: 12px; }
+.art > p { max-width: 44em; text-wrap: pretty; }
+.art strong, .art b { font-weight: 700; color: var(--color-ink); }
+.art .r { color: var(--color-suit-red); }
+.art .k { color: var(--color-ink); }
+
+/* 首字下沉 */
+.cap { float: left; font-family: var(--font-serif); font-size: 70px; font-weight: 900; line-height: 0.72; padding: 7px 14px 0 0; color: var(--color-gold); }
+/* 叠加态、坍缩等术语的波浪线 */
+.term { text-decoration: underline wavy var(--color-coral) 2px; text-underline-offset: 3px; }
+
+/* ── 旁注 ── */
+.aside { padding: 16px 20px; background: #fbf2e6; border: 1px solid var(--color-line); border-radius: 10px; font-family: var(--font-sans); font-size: 15px; line-height: 1.75; }
+.aside .pin { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--color-coral); }
+.aside .pin::before { content: "❧"; font-size: 15px; }
+.aside em { font-style: normal; font-weight: 500; color: var(--color-suit-red); }
+
+/* ── 行动按钮 ── */
+.act { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; font-family: var(--font-sans); font-size: 13.5px; font-weight: 700; color: var(--color-ink); background: rgba(217, 119, 87, 0.15); border: 1px solid rgba(217, 119, 87, 0.3); border-radius: 30px; transition: background-color 0.15s, color 0.15s; }
+.act:hover { color: #fff; background: var(--color-coral); }
+
+/* ── 表格:对照与矩阵 ── */
+.tbl { width: 100%; border-collapse: collapse; border-top: 1px solid var(--color-line); font-size: 16px; line-height: 1.62; }
+.tbl th, .tbl td { padding: 11px 20px 11px 0; border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: top; font-weight: 400; }
+.tbl th:last-child, .tbl td:last-child { padding-right: 0; }
+.tbl thead th { padding-block: 9px; font-family: var(--font-sans); font-size: 13.5px; font-weight: 500; color: var(--color-ink-soft); }
+.tbl tbody th { font-weight: 700; color: var(--color-ink); white-space: nowrap; }
+.tbl tbody th small { display: block; font-family: var(--font-sans); font-size: 12.5px; font-weight: 400; color: var(--color-ink-soft); }
+/* 站内主张的那一列 */
+.tbl .on { padding-left: 20px; background: rgba(184, 137, 58, 0.09); color: var(--color-ink); }
+.tbl thead .on { font-weight: 700; }
+.tbl.even { table-layout: fixed; }
+/* 逐阶矩阵:列等宽、居中,窄屏也并排,才能横竖对着看 */
+.tbl.matrix { table-layout: fixed; }
+.tbl.matrix th, .tbl.matrix td { padding: 11px 8px; text-align: center; vertical-align: middle; }
+.tbl.matrix th:first-child { width: 64px; }
+.tbl.matrix .bad { background: rgba(163, 55, 43, 0.09); color: var(--color-ink); }
+.tbl.matrix .good { background: rgba(184, 137, 58, 0.15); color: var(--color-ink); }
+.tbl.matrix .all { background: var(--color-paper-deep); color: var(--color-ink); }
+
+/* ── 要点:左侧一句结论,右侧展开 ── */
+.points { list-style: none; padding: 0; border-top: 1px solid var(--color-line); font-size: 16px; line-height: 1.65; }
+.points > li { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 4px 20px; padding: 12px 0; border-bottom: 1px solid var(--color-line); align-items: baseline; }
+.points > li > b:first-child { line-height: 1.5; }
+.points.wide > li { grid-template-columns: 212px minmax(0, 1fr); }
+
+/* ── 名目与说明 ── */
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 14px; font-size: 15.5px; line-height: 1.62; }
+.kv dt { font-family: var(--font-sans); font-size: 13px; font-weight: 500; line-height: 25px; color: var(--color-gold); }
+.kv dt.no { color: var(--color-suit-red); }
+
+/* ── 小牌面:实线是抽到的牌,虚线是联想出的牌 ── */
+.tiles { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tile { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 38px; height: 52px; font-family: var(--font-serif); font-size: 19px; font-weight: 700; line-height: 1; color: var(--color-ink); background: #fff; border: 1px solid var(--color-line); border-radius: 5px; box-shadow: 0 3px 8px -5px rgba(43, 39, 34, 0.45); }
+.tile i { font-size: 14px; font-style: normal; }
+.tile.red { color: var(--color-suit-red); }
+.tile.ghost { background: transparent; border: 1.5px dashed var(--color-coral); box-shadow: none; }
+
+/* ── 推演:一格接一格 ── */
+.flow { display: flex; align-items: stretch; gap: 12px; list-style: none; padding: 0; }
+.flow > .cell { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 14px 16px; background: var(--color-paper-deep); border: 1px solid var(--color-line); border-radius: 8px; text-align: center; font-size: 15.5px; line-height: 1.55; }
+.flow > .cell > b { font-size: 18px; line-height: 1.4; }
+.flow > .cell.out { background: #fff; border-color: var(--color-gold); }
+.flow > .op { align-self: center; flex: none; font-size: 20px; line-height: 1; color: var(--color-gold); }
+
+/* ── 两极:同一份特质往两头走 ── */
+.poles { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 14px; font-size: 17px; line-height: 1.5; color: var(--color-ink); }
+.poles > span { display: flex; align-items: center; gap: 14px; }
+.poles > span::before, .poles > span::after { height: 1px; background: var(--color-gold); }
+.poles > span:first-child { text-align: right; justify-content: flex-end; }
+.poles > span:first-child::after, .poles > span:last-of-type::before { content: ""; flex: 1 0 24px; }
+.poles > b { padding: 10px 18px; background: #fff; border: 1px solid var(--color-gold); border-radius: 30px; line-height: 1.4; }
+.poles > figcaption { grid-column: 1 / -1; text-align: center; font-size: 15.5px; color: var(--color-ink-soft); }
+
+/* ── 步骤 ── */
+.steps { list-style: none; padding: 0; border-top: 1px solid var(--color-line); font-size: 16px; line-height: 1.65; }
+.steps > li { display: grid; grid-template-columns: 26px 118px minmax(0, 1fr); gap: 8px 12px; padding: 18px 0; border-bottom: 1px solid var(--color-line); align-items: baseline; }
+.steps .n { font-size: 20px; line-height: 1; color: var(--color-gold); }
+.steps .t { font-size: 17.5px; line-height: 1.4; }
+.steps .d > * + * { margin-top: 10px; }
+
+/* ── 逐层:左侧牌号,右侧含义 ── */
+.layers { list-style: none; padding: 0; border-top: 1px solid var(--color-line); }
+.layers > li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 18px; padding: 16px 0; border-bottom: 1px solid var(--color-line); }
+.layers .n { padding-top: 3px; font-family: var(--font-serif); font-size: 25px; font-weight: 900; line-height: 1.1; text-align: center; color: var(--color-ink); }
+.layers .n small { display: block; margin-top: 5px; font-family: var(--font-sans); font-size: 11.5px; font-weight: 400; color: var(--color-ink-soft); }
+.layers .human .n { color: var(--color-suit-red); }
+.layers h4 { font-family: var(--font-serif); font-size: 18px; font-weight: 700; line-height: 1.6; color: var(--color-ink); }
+.layers p { font-size: 16px; line-height: 1.65; }
+.layers .kv, .layers .four { margin-top: 9px; }
+.layers .kv { grid-template-columns: 58px minmax(0, 1fr); }
+.layers .kv.duo { grid-template-columns: 58px minmax(0, 1fr) 58px minmax(0, 1.4fr); }
+/* 带横线的分组标题 */
+.art > .band { display: flex; align-items: center; gap: 12px; margin-top: 38px; }
+.band::after { content: ""; flex: 1; height: 1px; background: var(--color-line); }
+.art > .band + * { margin-top: 8px; }
+.art > .band + .layers { border-top: 0; }
+
+/* ── 四色并列 ── */
+.four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 26px; list-style: none; padding: 0; font-size: 15.5px; line-height: 1.6; }
+.four > li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; }
+.four > li > span:first-child { font-size: 18px; line-height: 25px; }
+
+/* ── 十三层落差阶梯 ── */
+.stairs ol { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); align-items: end; list-style: none; padding: 22px 0 0; }
+.stairs li { position: relative; height: calc(38px + var(--i) * 10px); padding-top: 9px; border-top: 2px solid var(--color-gold); border-left: 1px solid var(--color-paper); background: linear-gradient(rgba(184, 137, 58, 0.2), rgba(184, 137, 58, 0.05)); font-family: var(--font-serif); font-size: 19px; font-weight: 900; line-height: 1; text-align: center; color: var(--color-ink); }
+.stairs li.human { border-top-color: var(--color-suit-red); background: linear-gradient(rgba(163, 55, 43, 0.17), rgba(163, 55, 43, 0.04)); color: var(--color-suit-red); }
+.stairs li.mid { background: var(--color-suit-red); color: #fff; }
+.stairs li small { position: absolute; left: 50%; bottom: calc(100% + 7px); transform: translateX(-50%); font-family: var(--font-sans); font-size: 12px; font-weight: 500; white-space: nowrap; color: var(--color-suit-red); }
+.stairs .zones { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); margin-top: 8px; font-family: var(--font-sans); font-size: 13px; line-height: 1.4; text-align: center; white-space: nowrap; }
+.stairs figcaption { margin-top: 12px; font-size: 15.5px; line-height: 1.65; }
+
+/* ── 视野:每一阶最多看到第几号 ── */
+.sight { list-style: none; padding: 0; font-size: 15.5px; line-height: 1.5; }
+.sight > li { display: grid; grid-template-columns: 62px repeat(8, 44px) minmax(0, 1fr); align-items: center; min-height: 38px; }
+.sight > li > b { font-size: 16px; }
+.sight .see { position: relative; height: 26px; border-left: 1px solid var(--color-paper); background: rgba(43, 39, 34, 0.045); }
+.sight .see.yes { background: rgba(184, 137, 58, 0.32); }
+.sight .see.maybe { background: repeating-linear-gradient(135deg, rgba(184, 137, 58, 0.34) 0 4px, transparent 4px 8px); }
+.sight .see.self::after { content: ""; position: absolute; top: 50%; left: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--color-suit-red); }
+.sight .axis > span { font-family: var(--font-serif); font-weight: 700; text-align: center; color: var(--color-ink); }
+.sight .say { grid-column: 10; padding-left: 20px; }
+
+/* ── 四色循环图 ── */
+.cycle { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 34px; align-items: center; }
+.cycle svg { display: block; width: 100%; max-width: 236px; margin: 0 auto; color: var(--color-gold); }
+.cycle .s { font-family: var(--font-serif); font-size: 34px; text-anchor: middle; dominant-baseline: central; fill: var(--color-ink); }
+.cycle .s.red { fill: var(--color-suit-red); }
+.cycle .c { font-family: var(--font-sans); font-size: 13.5px; font-weight: 500; text-anchor: middle; dominant-baseline: central; fill: var(--color-ink-soft); }
+
+/* ── 组合卡 ── */
+.combos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.combo { padding: 18px 22px 20px; background: var(--color-paper-deep); border: 1px solid var(--color-line); border-radius: 10px; font-size: 15.5px; line-height: 1.65; }
+.combo h4 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-family: var(--font-serif); font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--color-ink); }
+.combo h4 .g { font-size: 21px; line-height: 1; }
+.combo h4 small { margin-left: auto; font-family: var(--font-sans); font-size: 13px; font-weight: 400; color: var(--color-ink-soft); }
+.combo .kv { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--color-line); }
+/* 四色并排,缺席的那一色只留淡影 */
+.absent { font-size: 20px; letter-spacing: 3px; line-height: 1.2; }
+.absent .gone { opacity: 0.2; }
+
+/* ── 词条 ── */
+.words { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; padding: 0; font-size: 15px; line-height: 1.5; }
+.words > li { padding: 3px 11px; background: var(--color-paper-deep); border: 1px solid var(--color-line); border-radius: 5px; color: var(--color-ink); }
+
+/* ── 百分比刻度 ── */
+.meter { list-style: none; padding: 0; border-top: 1px solid var(--color-line); font-size: 16px; line-height: 1.6; }
+.meter > li { display: grid; grid-template-columns: 116px 190px minmax(0, 1fr); gap: 4px 20px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-line); }
+.meter b { font-family: var(--font-sans); font-size: 15px; white-space: nowrap; }
+.meter i { position: relative; height: 8px; background: rgba(43, 39, 34, 0.07); border-radius: 4px; overflow: hidden; }
+.meter i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--to); background: linear-gradient(90deg, var(--color-gold), var(--color-suit-red)) 0 0 / 190px 100%; }
+
+/* ── 诗 ── */
+.verses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.verses h4 { margin-bottom: 6px; font-family: var(--font-sans); font-size: 13.5px; font-weight: 500; color: var(--color-gold); }
+.verses p { font-size: 17px; line-height: 1.9; color: var(--color-ink); }
+.verses p span { display: block; }
+
+/* ── 十三层名目 ── */
+.names { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 26px; list-style: none; padding: 0; font-size: 16px; line-height: 1.5; }
+.names > li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--color-line); color: var(--color-ink); }
+.names b { font-weight: 900; font-size: 18px; text-align: center; color: var(--color-gold); }
+
+/* ── 2×2 牌阵 ── */
+.spread { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 36px; align-items: center; }
+.spread svg { display: block; width: 100%; max-width: 208px; margin: 0 auto; }
+.spread .o { font-family: var(--font-serif); font-size: 26px; font-weight: 900; text-anchor: middle; dominant-baseline: central; fill: var(--color-ink); }
+
+@media (max-width: 767.98px) {
+  .points > li, .points.wide > li { grid-template-columns: minmax(0, 1fr); }
+  .steps > li { grid-template-columns: 26px minmax(0, 1fr); }
+  .steps .d { grid-column: 1 / -1; }
+  .combos, .four, .verses { grid-template-columns: minmax(0, 1fr); }
+  .names { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+  .cycle, .spread { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .meter > li { grid-template-columns: 108px minmax(0, 1fr); }
+  .meter > li > span { grid-column: 1 / -1; }
+  /* 推演改为竖排,箭头随之朝下 */
+  .flow { flex-direction: column; gap: 8px; }
+  .flow > .op.to { transform: rotate(90deg); }
+  .sight > li { grid-template-columns: 58px repeat(8, minmax(0, 1fr)); padding-bottom: 8px; }
+  .sight .say { grid-column: 2 / -1; padding: 3px 0 0; }
+  .stairs li { font-size: 15px; }
+  .stairs li small { bottom: calc(100% + 14px); }
+  .stairs .zones { font-size: 11px; }
+  .layers > li { grid-template-columns: 38px minmax(0, 1fr); gap: 0 14px; }
+  .layers .kv.duo { grid-template-columns: 58px minmax(0, 1fr); }
+  .layers.wide > li { grid-template-columns: 50px minmax(0, 1fr); }
+}
+@media (max-width: 639.98px) {
+  .tbl { font-size: 15px; }
+  .tbl th, .tbl td { padding-right: 12px; }
+  .tbl .on { padding-left: 12px; padding-right: 8px; }
+  .tbl tbody th { white-space: normal; }
+  .tbl.matrix { font-size: 13.5px; line-height: 1.5; }
+  .tbl.matrix th, .tbl.matrix td { padding: 9px 4px; }
+  .tbl.matrix th:first-child { width: 38px; }
+  .poles { font-size: 15px; gap: 8px; }
+  .poles > span { gap: 8px; }
+  .poles > span:first-child::after, .poles > span:last-of-type::before { flex-basis: 12px; }
+  .poles > b { padding: 8px 12px; }
+  /* 三列以上的表在窄屏逐行堆叠,首格当小标题 */
+  .tbl.stack, .tbl.stack tbody, .tbl.stack tr, .tbl.stack th, .tbl.stack td { display: block; }
+  .tbl.stack thead { display: none; }
+  .tbl.stack tr { padding: 12px 0; border-bottom: 1px solid var(--color-line); }
+  .tbl.stack th, .tbl.stack td { padding: 0; border: 0; }
+  .tbl.stack td[data-th]::before { content: attr(data-th) "："; font-family: var(--font-sans); font-size: 13px; color: var(--color-gold); }
+}
