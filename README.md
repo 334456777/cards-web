@@ -2,7 +2,7 @@
 
 一套**非线性、叠加态**的扑克牌占卜科普网站。不问吉凶,只问"此刻偏向哪一面"——每张牌由花色与数字两重含义叠合,而每一重都同时成立着自己与自己的相反:**优势即劣势,劣势即优势,随语境翻转。**
 
-本目录是该站点的 **Astro 实现**(由 `../cards-design/` 的纯 HTML 设计稿迁移而来)。视觉沿用 Claude 官网那种**手绘暖调 + 复古书卷质感 + 烫金点缀**,信息密度向维基百科看齐;桌面与移动端均已适配,全中文界面。
+本仓库是该站点的 **Astro 实现**。视觉沿用 Claude 官网那种**手绘暖调 + 复古书卷质感 + 烫金点缀**,信息密度向维基百科看齐;桌面与移动端均已适配,全中文界面。
 
 ## 技术栈
 
@@ -11,7 +11,7 @@
 | 站点框架 | [Astro](https://astro.build) 6 —— 全静态输出(`output: static`),零客户端 JS 默认 |
 | 交互 | 原生 `<script>` + 作用域 `<style>` —— 无前端框架运行时;单卡页「正义 / 反义」叠加态开关也是纯原生 |
 | 样式 | Tailwind CSS v4(`@tailwindcss/vite`)+ 各页作用域 `<style>` |
-| 字体 | `@fontsource/noto-serif-sc` / `noto-sans-sc`(自托管,无需 CDN) |
+| 字体 | `@fontsource/noto-serif-sc` / `noto-sans-sc`,按全站实际用字裁剪后自托管(无需 CDN);♥♠♦♣ 等文字符号另合成一份符号字体,全站同一字形 |
 | 牌面 | Vector Cards 3.2,54 张 SVG 置于 `public/cards_svg/` |
 
 ## 页面结构
@@ -21,12 +21,13 @@ Astro 按 `src/pages/` 的文件自动生成路由:
 | 路由 | 文件 | 核心 |
 |---|---|---|
 | `/` | `index.astro` | 首页门户:扇形真实牌面 + 叠加态理念带 + 五个入口 + 四花色一览 |
-| `/tutorial` | `tutorial.astro` | 教程读本(5 章):书式单栏 + 粘性目录 + 首字下沉 + 古籍批注 |
-| `/divination` | `divination.astro` | 占卜守则 · 起卦法(6 节):落差宇宙观 / 守则即算法 / 起卦流程 / 解牌百分比 / 守则速查 / A→K 发展叙事 |
+| `/tutorial` | `tutorial.astro` | 教程读本(5 章):书式单栏 + 粘性目录 + 顶部阅读进度条;正文用表格、阶梯图、步骤等结构排版,四张 A 与红桃三可点开单卡页 |
+| `/divination` | `divination.astro` | 占卜守则 · 起卦法(7 节):落差宇宙观 / 守则即算法 / 起卦流程 / 解牌的百分比 / 守则速查 / 从混沌到圆满 / 进阶 · 800 场域逆负占卜;排版与教程共用一套 |
 | `/library` | `library.astro` | 牌库索引:54 牌网格 + 花色/层级筛选 |
 | `/suits` | `suits.astro` | 四花色:四色可切换 + 阴阳四象限定位 + 13 牌横排;页内 `#combos` 是组合浏览器(`components/ComboBrowser.astro`):4×4 花色配对矩阵 + 精选画廊筛选 |
 | `/reading` | `reading.astro` | 解牌:选抽到的三张牌,按「整体牌面 → 组合搭配 → 主牌与隐藏牌 → 其他可能的牌面 → 花色与数字 → 不同视角」六步把用得到的信息排在一处 |
 | `/cards/<key>` | `cards/[key].astro` | 单卡页引擎:54 张共用一个模板,`getStaticPaths` 预渲染 |
+| `/original.txt` | `original.txt.ts` | 原文:照原样呈现 `txt/扑克牌占卜.txt`,全站页脚「原文」可进 |
 | `/404` | `404.astro` | 主题化 404 页 |
 
 `key` 形如 `hearts_3` / `spades_K` / `joker_red`,花色为 `hearts` `spades` `clubs` `diamonds`,点数为 `A 2…10 J Q K`。
@@ -42,7 +43,9 @@ Astro 按 `src/pages/` 的文件自动生成路由:
 - **`src/lib/cards.ts`** —— 合成引擎。`buildDeck()` 把 `花色面 × 数字面` 相乘成 52 张普通牌,再并入大小王;**每张牌的导语 / 合成 / 正反义例子写在 `OVERRIDES` 里一牌一调**,缺省则由花色 + 数字自动拼出。
 - **`src/lib/reading.ts`** —— 解牌页的分析与渲染。输入三张牌,输出六步内容的 HTML;文字取自 `buildDeck()`,隐藏牌、变牌、阵列按原文举例的规律推出。
 - **单卡页叠加态开关** —— 在 `src/pages/cards/[key].astro` 内以原生 `<script>`(切 `body.reverse` class)+ 作用域 `<style>`(承接标签 / 滑块 / 显义隐义文案的翻面)实现,无前端框架。拨动后同一份特质在显义与隐义之间翻面;不持久化——每次进入单卡页都从默认「正义 · 显义」开始,反义仅在本次访问内有效。
-- **`src/layouts/BaseLayout.astro`** —— 全站外壳:导航(含移动端汉堡菜单)、页脚、`#rough` 手绘滤镜。
+- **`src/layouts/BaseLayout.astro`** —— 全站外壳:导航(含移动端汉堡菜单)、页脚、`#rough` 手绘滤镜、点牌飞入单卡页的转场。
+- **`src/components/`** —— 公共组件:`ReadingProgress`(阅读进度条)、`SectionBar`(窄屏页内步骤条)、`Tile`(正文举例用的小牌面)、`ComboBrowser`(组合浏览器)、`Divider`(分隔线)。
+- **`src/styles/article.css`** —— 教程与占卜守则共用的正文排版:块间距与表格、要点、步骤、逐层等结构。
 
 ### 改东西在哪改
 
@@ -51,6 +54,8 @@ Astro 按 `src/pages/` 的文件自动生成路由:
 - **改某花色 / 某数字的通用含义** → 对应的 `src/content/suits|ranks/*.json`,该花色 / 数字的全部牌一并生效。
 - **增删精选组合** → `src/content/combinations/` 增删 JSON,组合浏览器、解牌页与单卡页自动同步。
 - **换牌面图** → 替换 `public/cards_svg/<key>.svg`,路径不变。
+- **改教程 / 占卜守则的正文** → `src/pages/tutorial.astro` / `divination.astro`,带数据的文字在页面开头的数组里;排版样式在 `src/styles/article.css`。
+- **改原文** → `txt/扑克牌占卜.txt`,`/original.txt` 随构建更新;其它页面的文字各自维护,不会跟着变。
 - **改全站导航 / 页脚** → `src/layouts/BaseLayout.astro`。
 
 ## 设计系统
@@ -65,7 +70,7 @@ Astro 按 `src/pages/` 的文件自动生成路由:
 
 - **标题 + 教程正文**:衬线 Noto Serif SC。**导航 / 牌库 / UI**:无衬线 Noto Sans SC。
 - 主题色与字体在 `src/styles/global.css` 注册为 Tailwind 主题 token(`text-coral` / `bg-paper-deep` / `border-line` 等)。
-- 毛边卡框、波浪分隔线、手绘墨线均用内联 SVG 滤镜实现。
+- 毛边卡框用内联 SVG 滤镜 `#rough`,波浪分隔线用内联 SVG 路径;文字符号不套滤镜,各处只改颜色与大小。
 
 ## 本地开发
 
@@ -74,8 +79,11 @@ npm install
 npm run dev      # 本地开发服务器 http://localhost:4321
 npm run build    # 产物输出到 ./dist/
 npm run check    # 上线前检查:构建 + 标点 + 字体用字 + 分享预览图;git push 时自动运行
-npm run preview  # 本地预览构建产物(单卡页等需经服务器才能正确水合)
+npm run fonts    # 按 dist/ 里实际显示的字重新裁剪字体(需 Python 3 + fonttools + brotli)
+npm run preview  # 本地预览构建产物
 ```
+
+改了文案、加了卡或换了字重后,依次运行 `npm run build` → `npm run fonts` → `npm run check`,并提交 `src/assets/fonts/`;漏跑时检查会列出缺少的字。
 
 > 注意:单卡页的开关是打包后的原生 module `<script>`,直接用 `file://` 双击打开 `dist` 里的 HTML 不会执行(module 脚本受 CORS 限制),请用 `npm run preview` 或任意静态服务器访问。
 
