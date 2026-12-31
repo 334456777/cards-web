@@ -7,11 +7,12 @@ name: build
 on:
   push:
     branches: ["main"]
-    # 只在影响构建的代码/资源变更时触发;改 CLAUDE.md/README.md、txt/、根 cards/ 等源料不跑 CI。
+    # 只在影响构建的代码/资源变更时触发;改 CLAUDE.md/README.md、根 cards/ 等不跑 CI。
     # workflow_dispatch 手动触发不受 paths 限制。
     paths:
       - "src/**"
       - "public/**"
+      - "txt/**"
       - "astro.config.mjs"
       - "package.json"
       - "package-lock.json"

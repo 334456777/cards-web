@@ -23,7 +23,7 @@ if (process.argv.includes("--pre-push")) {
   const head = git("rev-parse", "HEAD^{tree}");
   const other = pushed.filter(([, sha]) => git("rev-parse", `${sha}^{tree}`) !== head);
   if (other.length) stop("要推送的不是当前检出的版本,无法检查。请先切换到该分支再推送:", other.map(([ref]) => ref));
-  const dirty = git("status", "--porcelain", "--", "src", "public", "scripts", "package.json", "package-lock.json", "astro.config.mjs", "tsconfig.json", "cloudflare.config.ts");
+  const dirty = git("status", "--porcelain", "--", "src", "public", "txt", "scripts", "package.json", "package-lock.json", "astro.config.mjs", "tsconfig.json", "cloudflare.config.ts");
   if (dirty) stop("有未提交的改动,检查结果会与推送内容不符。请先提交或 git stash,再推送:", dirty.split("\n"));
 }
 
